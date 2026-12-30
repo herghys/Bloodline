@@ -122,12 +122,49 @@ window.familyTreeInterop = {
         });
     },
     openPrintWindow: function (htmlContent) {
-        const win = window.open("", "_blank");
-        if (!win) return false;
-        win.document.open();
-        win.document.write(htmlContent);
-        win.document.close();
-        return true;
+        return new Promise((resolve) => {
+            const oldFrame = document.getElementById("bloodline-print-frame");
+            if (oldFrame) oldFrame.remove();
+
+            const iframe = document.createElement("iframe");
+            iframe.id = "bloodline-print-frame";
+            iframe.style.position = "fixed";
+            iframe.style.right = "0";
+            iframe.style.bottom = "0";
+            iframe.style.width = "0";
+            iframe.style.height = "0";
+            iframe.style.border = "0";
+            iframe.setAttribute("aria-hidden", "true");
+
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            iframe.onload = () => {
+                setTimeout(() => {
+                    try {
+                        iframe.contentWindow.focus();
+                        iframe.contentWindow.print();
+                    } catch {
+                        window.open(url, "_blank");
+                    } finally {
+                        setTimeout(() => {
+                            URL.revokeObjectURL(url);
+                            iframe.remove();
+                        }, 60000);
+                    }
+                    resolve(true);
+                }, 200);
+            };
+
+            iframe.onerror = () => {
+                URL.revokeObjectURL(url);
+                iframe.remove();
+                resolve(false);
+            };
+
+            iframe.src = url;
+            document.body.appendChild(iframe);
+        });
     },
     resizeImage: function (dataUrl, maxSize, quality) {
         return new Promise((resolve, reject) => {
