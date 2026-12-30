@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.4.0" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.4.1" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -109,7 +109,7 @@
                 </svg>
             </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.4.0" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.4.1" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -741,7 +741,7 @@
                              style="@($"left:{Fmt(node.X)}px;top:{Fmt(node.Y)}px;width:{Fmt(Layout.CardWidth)}px;min-height:{Fmt(Layout.CardHeight)}px;")"
                              @onclick="(e) => { CloseContextMenu(); HandleCardClick(person.Id, e); }"
                              @onclick:stopPropagation="true"
-                             @oncontextmenu="(e) => OpenContextMenu(e, person.Id)"
+                             @oncontextmenu="(e) => OpenContextMenuAsync(e, person.Id)"
                              @oncontextmenu:preventDefault="true"
                              @oncontextmenu:stopPropagation="true"
                              @onpointerdown:stopPropagation="true">
@@ -822,7 +822,7 @@
             @if (ContextTarget is not null)
             {
                 <div class="fb-ctx-menu"
-                     style="@($"left:{Fmt(ContextX)}px;top:{Fmt(ContextY)}px;")"
+                     style="@($"left:{Fmt(ContextX)}px;top:{Fmt(ContextY)}px;visibility:hidden;")"
                      @onclick:stopPropagation="true"
                      @onpointerdown:stopPropagation="true"
                      @oncontextmenu:preventDefault="true">
@@ -1114,7 +1114,7 @@
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
             <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
                 <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.4.0" alt="Bloodline" />
+                    <img class="fb-about-logo" src="favicon.svg?v=2.4.1" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
                         <span class="fb-about-ver">v@(AppVersion)</span>
@@ -1167,7 +1167,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.4.0";
+    private const string AppVersion = "2.4.1";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
@@ -1768,13 +1768,19 @@
         }
     }
 
-    private void OpenContextMenu(MouseEventArgs e, string targetId)
+    private async Task OpenContextMenuAsync(MouseEventArgs e, string targetId)
     {
         ContextTargetId = targetId;
-        // Offset from viewport to canvas area (sidebar 296px when open, header 56px).
-        var sidebarOffset = IsSidebarOpen ? 296 : 0;
-        ContextX = Math.Max(8, e.ClientX - sidebarOffset);
-        ContextY = Math.Max(8, e.ClientY - 56);
+        ContextX = 8;
+        ContextY = 8;
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.positionContextMenu", e.ClientX, e.ClientY);
+        }
+        catch (JSException)
+        {
+        }
     }
 
     private void CloseContextMenu()
