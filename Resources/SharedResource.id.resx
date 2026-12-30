@@ -166,4 +166,12 @@
   <data name="SupportText" xml:space="preserve"><value>Dukung</value></data>
   <data name="BuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
   <data name="PayPal" xml:space="preserve"><value>PayPal</value></data>
+
+  <data name="About" xml:space="preserve"><value>Tentang</value></data>
+  <data name="AboutDesc" xml:space="preserve"><value>Pembuat silsilah keluarga tanpa database yang berjalan sepenuhnya di browser. Simpan dan bagikan berkas .ftree kapan saja.</value></data>
+  <data name="Creator" xml:space="preserve"><value>Pembuat</value></data>
+  <data name="GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Repository" xml:space="preserve"><value>Repositori</value></data>
+  <data name="Website" xml:space="preserve"><value>Situs web</value></data>
+  <data name="Close" xml:space="preserve"><value>Tutup</value></data>
 </root>

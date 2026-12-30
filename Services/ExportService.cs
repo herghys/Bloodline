@@ -172,6 +172,7 @@ public static class ExportService
         }
 
         sb.AppendLine("</g>");
+        sb.AppendLine($@"<text x=""{F(w - 14)}"" y=""{F(h - 10)}"" text-anchor=""end"" font-family=""{fontSans}"" font-size=""9.5"" fill=""{mutedColor}"" opacity=""0.8"">Bloodline - https://bloodline-herghys.vercel.app</text>");
         sb.AppendLine("</svg>");
         return sb.ToString();
     }
@@ -237,7 +238,7 @@ public static class ExportService
             sb.AppendLine($"<tr><td>{WebUtility.HtmlEncode(name)}</td><td>{p.Gender}</td><td>{WebUtility.HtmlEncode(p.LifespanText)}</td><td>{WebUtility.HtmlEncode(p.Profession)}</td><td>{WebUtility.HtmlEncode(p.Country)}</td><td>{WebUtility.HtmlEncode(parents)}</td><td>{WebUtility.HtmlEncode(partners)}</td><td>{WebUtility.HtmlEncode(p.Notes)}</td></tr>");
         }
         sb.AppendLine("</tbody></table>");
-        sb.AppendLine("<script>window.onload=function(){setTimeout(function(){window.print();},250);};</script>");
+        sb.AppendLine("<p style=\"margin-top:20px;font-size:11px;color:#64748b;text-align:right;\">Created with Bloodline by Herghys - <a href=\"https://bloodline-herghys.vercel.app\" style=\"color:#334155;\">https://bloodline-herghys.vercel.app</a></p>");
         sb.AppendLine("</body></html>");
         return sb.ToString();
     }

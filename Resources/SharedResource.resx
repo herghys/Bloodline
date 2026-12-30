@@ -166,4 +166,12 @@
   <data name="SupportText" xml:space="preserve"><value>Support</value></data>
   <data name="BuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
   <data name="PayPal" xml:space="preserve"><value>PayPal</value></data>
+
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="AboutDesc" xml:space="preserve"><value>Zero-database family tree builder running entirely in your browser. Save and share compressed .ftree files anytime.</value></data>
+  <data name="Creator" xml:space="preserve"><value>Creator</value></data>
+  <data name="GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="Website" xml:space="preserve"><value>Website</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>
