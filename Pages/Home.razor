@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.2.2" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.3.0" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -94,7 +94,7 @@
     <header class="fb-topbar">
         <div class="fb-topbar-left">
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.2.2" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.3.0" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -630,6 +630,7 @@
                     <InputFile OnChange="LoadJsonAsync" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
                 </label>
                 <button class="fb-tool-btn" @onclick="SaveJsonAsync" disabled="@(Tree.People.Count == 0)">@L["Save"]</button>
+                <button class="fb-tool-btn" @onclick="() => ShowExportModal = true" disabled="@(Tree.People.Count == 0)">@L["Export"]</button>
                 <span class="fb-tool-sep"></span>
                 <button class="fb-tool-btn" @onclick="LoadSample">@L["Sample"]</button>
                 <button class="fb-tool-btn" @onclick="ResetTree">@L["Clear"]</button>
@@ -913,6 +914,53 @@
             </div>
         </div>
     }
+    @if (ShowExportModal)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowExportModal = false">
+            <div class="fb-modal fb-export-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["ExportTitle"]</h3>
+                <p class="fb-modal-desc">@L["ExportSubtitle"]</p>
+                <div class="fb-export-list">
+                    <button type="button" class="fb-export-item" @onclick="ExportJpegAsync">
+                        <span class="fb-export-badge is-jpeg">JPEG</span>
+                        <span class="fb-export-text">
+                            <strong>@L["ExportJpegTitle"]</strong>
+                            <small>@L["ExportJpegDesc"]</small>
+                        </span>
+                    </button>
+                    <button type="button" class="fb-export-item" @onclick="ExportPngAsync">
+                        <span class="fb-export-badge is-png">PNG</span>
+                        <span class="fb-export-text">
+                            <strong>@L["ExportPngTitle"]</strong>
+                            <small>@L["ExportPngDesc"]</small>
+                        </span>
+                    </button>
+                    <button type="button" class="fb-export-item" @onclick="ExportSvgAsync">
+                        <span class="fb-export-badge is-svg">SVG</span>
+                        <span class="fb-export-text">
+                            <strong>@L["ExportSvgTitle"]</strong>
+                            <small>@L["ExportSvgDesc"]</small>
+                        </span>
+                    </button>
+                    <button type="button" class="fb-export-item" @onclick="ExportPdfAsync">
+                        <span class="fb-export-badge is-pdf">PDF</span>
+                        <span class="fb-export-text">
+                            <strong>@L["ExportPdfTitle"]</strong>
+                            <small>@L["ExportPdfDesc"]</small>
+                        </span>
+                    </button>
+                    <button type="button" class="fb-export-item" @onclick="ExportCsvAsync">
+                        <span class="fb-export-badge is-csv">CSV</span>
+                        <span class="fb-export-text">
+                            <strong>@L["ExportCsvTitle"]</strong>
+                            <small>@L["ExportCsvDesc"]</small>
+                        </span>
+                    </button>
+                </div>
+                <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="() => ShowExportModal = false">@L["Cancel"]</button>
+            </div>
+        </div>
+    }
     }
 </div>
 
@@ -928,7 +976,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.2.2";
+    private const string AppVersion = "2.3.0";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
@@ -972,6 +1020,7 @@
     private bool ShowSelectedCountryMenu { get; set; }
     private bool ShowSettingsPopover { get; set; }
     private bool ShowStartNewPrompt { get; set; }
+    private bool ShowExportModal { get; set; }
     private int PartnerSelectKey { get; set; }
     private int ParentSelectKey { get; set; }
 
@@ -2034,21 +2083,107 @@
     {
         Tree.Theme = CurrentTheme;
         var compressed = TreeService.SerializeCompressed(Tree);
-        var safeName = new string(Tree.Title
-            .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' || c == ' ')
-            .ToArray())
-            .Trim()
-            .Replace(' ', '-')
-            .ToLowerInvariant();
-
-        if (string.IsNullOrWhiteSpace(safeName)) safeName = "bloodline";
-        var filename = $"{safeName}.ftree";
+        var filename = $"{GetSafeFilename()}.ftree";
 
         try
         {
             var base64 = Convert.ToBase64String(compressed);
             await JS.InvokeVoidAsync("familyTreeInterop.downloadBytes", filename, base64, "application/octet-stream");
             ShowStatus(L["MsgSaved", filename]);
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private string GetSafeFilename()
+    {
+        var safeName = new string(Tree.Title
+            .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' || c == ' ')
+            .ToArray())
+            .Trim()
+            .Replace(' ', '-')
+            .ToLowerInvariant();
+        return string.IsNullOrWhiteSpace(safeName) ? "bloodline" : safeName;
+    }
+
+    private async Task ExportSvgAsync()
+    {
+        ShowExportModal = false;
+        var svg = ExportService.BuildSvg(Tree, Layout, CurrentTheme, transparentBg: false);
+        var filename = $"{GetSafeFilename()}.svg";
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.downloadText", filename, svg, "image/svg+xml;charset=utf-8");
+            ShowStatus(L["MsgExported", filename]);
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private async Task ExportPngAsync()
+    {
+        ShowExportModal = false;
+        var svg = ExportService.BuildSvg(Tree, Layout, CurrentTheme, transparentBg: true);
+        var filename = $"{GetSafeFilename()}.png";
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.exportSvgAsImage", svg, Layout.Width, Layout.Height + 48, "image/png", null, filename);
+            ShowStatus(L["MsgExported", filename]);
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private async Task ExportJpegAsync()
+    {
+        ShowExportModal = false;
+        var bg = CurrentTheme == "modern" ? "#f3f5f8" : "#f2efe8";
+        var svg = ExportService.BuildSvg(Tree, Layout, CurrentTheme, transparentBg: false);
+        var filename = $"{GetSafeFilename()}.jpg";
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.exportSvgAsImage", svg, Layout.Width, Layout.Height + 48, "image/jpeg", bg, filename);
+            ShowStatus(L["MsgExported", filename]);
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private async Task ExportPdfAsync()
+    {
+        ShowExportModal = false;
+        var html = ExportService.BuildPrintHtml(Tree, Layout, CurrentTheme);
+        try
+        {
+            var opened = await JS.InvokeAsync<bool>("familyTreeInterop.openPrintWindow", html);
+            if (!opened)
+            {
+                ShowStatus(L["MsgPopupBlocked"], isError: true);
+            }
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private async Task ExportCsvAsync()
+    {
+        ShowExportModal = false;
+        var csv = ExportService.BuildCsv(Tree);
+        var filename = $"{GetSafeFilename()}.csv";
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.downloadText", filename, csv, "text/csv;charset=utf-8");
+            ShowStatus(L["MsgExported", filename]);
         }
         catch (JSException ex)
         {

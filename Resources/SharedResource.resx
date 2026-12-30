@@ -80,6 +80,21 @@
   <data name="MsgRedone" xml:space="preserve"><value>Redone.</value></data>
   <data name="Open" xml:space="preserve"><value>Open</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Export" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportTitle" xml:space="preserve"><value>Export Family Tree</value></data>
+  <data name="ExportSubtitle" xml:space="preserve"><value>Choose your preferred export format</value></data>
+  <data name="ExportJpegTitle" xml:space="preserve"><value>JPEG Image</value></data>
+  <data name="ExportJpegDesc" xml:space="preserve"><value>Common image format that's easy to share anywhere</value></data>
+  <data name="ExportPngTitle" xml:space="preserve"><value>PNG Image</value></data>
+  <data name="ExportPngDesc" xml:space="preserve"><value>Image file with a transparent background</value></data>
+  <data name="ExportSvgTitle" xml:space="preserve"><value>SVG Vector</value></data>
+  <data name="ExportSvgDesc" xml:space="preserve"><value>Scalable vector file with no quality loss</value></data>
+  <data name="ExportPdfTitle" xml:space="preserve"><value>PDF / Print</value></data>
+  <data name="ExportPdfDesc" xml:space="preserve"><value>Print-ready page with your tree and member table</value></data>
+  <data name="ExportCsvTitle" xml:space="preserve"><value>CSV Spreadsheet</value></data>
+  <data name="ExportCsvDesc" xml:space="preserve"><value>Opens in Excel with every member and relationship</value></data>
+  <data name="MsgExported" xml:space="preserve"><value>Exported {0}.</value></data>
+  <data name="MsgPopupBlocked" xml:space="preserve"><value>Popup blocked. Allow popups to open the print/PDF view.</value></data>
   <data name="Sample" xml:space="preserve"><value>Sample</value></data>
   <data name="Clear" xml:space="preserve"><value>Clear</value></data>
 
