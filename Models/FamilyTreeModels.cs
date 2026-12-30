@@ -18,6 +18,13 @@ public enum RelationshipStatus
     Widowed
 }
 
+public enum ParentRelationType
+{
+    Biological,
+    Step,
+    Adopted
+}
+
 public class PartnerLink
 {
     public string PartnerId { get; set; } = string.Empty;
@@ -27,12 +34,15 @@ public class PartnerLink
 public class TreeDisplaySettings
 {
     public string FontSize { get; set; } = "normal"; // small, normal, large
+    public string NamingTradition { get; set; } = "none"; // none, patriarchal, matriarchal
     public bool ShowBirthDate { get; set; } = true;
     public bool ShowDeathDate { get; set; } = true;
     public bool ShowProfession { get; set; } = true;
     public bool ShowCountry { get; set; } = true;
     public bool ShowPortrait { get; set; } = true;
     public bool ShowBioToggle { get; set; } = true;
+    public bool ShowMarriedSurname { get; set; } = true;
+    public bool AllowUnrestrictedLinks { get; set; } = false;
 }
 
 public class FamilyTreeData
@@ -40,7 +50,7 @@ public class FamilyTreeData
     public string Title { get; set; } = "My Family Tree";
     public string Theme { get; set; } = "royal";
     public TreeDisplaySettings Settings { get; set; } = new();
-    public int Version { get; set; } = 3;
+    public int Version { get; set; } = 4;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     public List<PersonNode> People { get; set; } = new();
 }
@@ -50,6 +60,7 @@ public class PersonNode
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
     public string FirstName { get; set; } = "New";
     public string LastName { get; set; } = "Person";
+    public string MarriedLastName { get; set; } = string.Empty;
     public Gender Gender { get; set; } = Gender.Male;
     public string BirthDate { get; set; } = string.Empty;
     public string DeathDate { get; set; } = string.Empty;
@@ -60,16 +71,32 @@ public class PersonNode
     public string Notes { get; set; } = string.Empty;
     public string? PhotoDataUrl { get; set; }
     public List<string> ParentIds { get; set; } = new();
+    public Dictionary<string, ParentRelationType> ParentTypes { get; set; } = new();
     public List<PartnerLink> Partners { get; set; } = new();
 
-    // Legacy single-spouse properties kept only for backward-compatible JSON import.
+    public ParentRelationType GetParentType(string parentId) =>
+        ParentTypes != null && ParentTypes.TryGetValue(parentId, out var t)
+            ? t
+            : ParentRelationType.Biological;
+
+    // Legacy single-spouse & birth-surname properties kept for backward-compatible JSON/.ftree import.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? SpouseId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RelationshipStatus? SpouseStatus { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BirthLastName { get; set; }
 
     [JsonIgnore]
     public string FullName => $"{FirstName} {LastName}".Trim();
+
+    public string GetDisplayName(bool useMarriedSurname)
+    {
+        if (useMarriedSurname && !string.IsNullOrWhiteSpace(MarriedLastName))
+            return $"{FirstName} {MarriedLastName}".Trim();
+
+        return FullName;
+    }
 
     [JsonIgnore]
     public string Initials

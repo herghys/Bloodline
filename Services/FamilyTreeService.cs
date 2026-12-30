@@ -126,6 +126,7 @@ public class FamilyTreeService
         {
             p.SpouseId = null;
             p.SpouseStatus = null;
+            p.BirthLastName = null;
         }
         data.UpdatedAt = DateTime.UtcNow;
         return JsonSerializer.Serialize(data, JsonOptions);
@@ -165,7 +166,19 @@ public class FamilyTreeService
         foreach (var p in data.People)
         {
             p.ParentIds ??= new List<string>();
+            p.ParentTypes ??= new Dictionary<string, ParentRelationType>();
             p.Partners ??= new List<PartnerLink>();
+
+            // Migrate legacy BirthLastName -> Surname (LastName) + MarriedLastName.
+            if (!string.IsNullOrWhiteSpace(p.BirthLastName))
+            {
+                if (string.IsNullOrWhiteSpace(p.MarriedLastName))
+                {
+                    p.MarriedLastName = p.LastName;
+                    p.LastName = p.BirthLastName;
+                }
+                p.BirthLastName = null;
+            }
 
             // Migrate legacy single-spouse field into Partners list.
             if (!string.IsNullOrEmpty(p.SpouseId))
@@ -183,10 +196,15 @@ public class FamilyTreeService
             }
         }
 
-        // Ensure bidirectional consistency.
+        // Ensure bidirectional consistency and prune orphaned parent relation types.
         var byId = data.People.ToDictionary(p => p.Id);
         foreach (var p in data.People)
         {
+            p.ParentIds.RemoveAll(id => string.IsNullOrEmpty(id) || id == p.Id || !byId.ContainsKey(id));
+            foreach (var key in p.ParentTypes.Keys.Where(k => !p.ParentIds.Contains(k)).ToList())
+            {
+                p.ParentTypes.Remove(key);
+            }
             p.Partners.RemoveAll(l => string.IsNullOrEmpty(l.PartnerId) || l.PartnerId == p.Id || !byId.ContainsKey(l.PartnerId));
             foreach (var link in p.Partners.ToList())
             {
@@ -199,6 +217,29 @@ public class FamilyTreeService
         }
 
         return data;
+    }
+
+    public bool IsAncestor(FamilyTreeData data, string possibleAncestorId, string personId)
+    {
+        var byId = data.People.ToDictionary(p => p.Id);
+        var visited = new HashSet<string>();
+        var stack = new Stack<string>();
+        if (byId.TryGetValue(personId, out var start))
+        {
+            foreach (var pid in start.ParentIds) stack.Push(pid);
+        }
+
+        while (stack.Count > 0)
+        {
+            var currentId = stack.Pop();
+            if (!visited.Add(currentId)) continue;
+            if (currentId == possibleAncestorId) return true;
+            if (byId.TryGetValue(currentId, out var current))
+            {
+                foreach (var pid in current.ParentIds) stack.Push(pid);
+            }
+        }
+        return false;
     }
 
     public void LinkPartner(FamilyTreeData data, PersonNode person, string partnerId, RelationshipStatus status = RelationshipStatus.Married)
@@ -239,15 +280,29 @@ public class FamilyTreeService
 
     public PersonNode AddChild(FamilyTreeData data, PersonNode parent)
     {
+        var primaryPartner = parent.Partners.LastOrDefault(x => x.Status is RelationshipStatus.Married or RelationshipStatus.Partner)
+            ?? parent.Partners.LastOrDefault();
+        var partnerNode = primaryPartner is null
+            ? null
+            : data.People.FirstOrDefault(p => p.Id == primaryPartner.PartnerId);
+
+        var tradition = data.Settings?.NamingTradition ?? "none";
+        var defaultLastName = (tradition, parent.Gender, partnerNode?.Gender) switch
+        {
+            ("patriarchal", _, Gender.Male) when partnerNode is not null && !string.IsNullOrWhiteSpace(partnerNode.LastName)
+                => partnerNode.LastName,
+            ("matriarchal", _, Gender.Female) when partnerNode is not null && !string.IsNullOrWhiteSpace(partnerNode.LastName)
+                => partnerNode.LastName,
+            _ => parent.LastName
+        };
+
         var child = new PersonNode
         {
             FirstName = "Child",
-            LastName = parent.LastName,
+            LastName = defaultLastName,
             ParentIds = new() { parent.Id }
         };
 
-        var primaryPartner = parent.Partners.LastOrDefault(x => x.Status is RelationshipStatus.Married or RelationshipStatus.Partner)
-            ?? parent.Partners.LastOrDefault();
         if (primaryPartner is not null)
         {
             child.ParentIds.Add(primaryPartner.PartnerId);
@@ -259,10 +314,19 @@ public class FamilyTreeService
 
     public PersonNode AddSpouse(FamilyTreeData data, PersonNode person)
     {
+        var tradition = data.Settings?.NamingTradition ?? "none";
+        var marriedLastName = tradition switch
+        {
+            "patriarchal" when person.Gender == Gender.Male => person.LastName,
+            "matriarchal" when person.Gender == Gender.Female => person.LastName,
+            _ => string.Empty
+        };
+
         var spouse = new PersonNode
         {
             FirstName = "Spouse",
-            LastName = person.LastName,
+            LastName = string.Empty,
+            MarriedLastName = marriedLastName,
             Gender = person.Gender switch
             {
                 Gender.Male => Gender.Female,
@@ -314,6 +378,7 @@ public class FamilyTreeService
         foreach (var p in data.People)
         {
             p.ParentIds.RemoveAll(id => id == personId);
+            p.ParentTypes?.Remove(personId);
             p.Partners.RemoveAll(x => x.PartnerId == personId);
         }
     }

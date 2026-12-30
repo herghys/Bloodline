@@ -24,6 +24,8 @@
   <data name="FirstNamePlaceholder" xml:space="preserve"><value>mis. Alistair</value></data>
   <data name="Surname" xml:space="preserve"><value>Nama belakang</value></data>
   <data name="SurnamePlaceholder" xml:space="preserve"><value>mis. Valemont</value></data>
+  <data name="MarriedSurname" xml:space="preserve"><value>Nama setelah menikah</value></data>
+  <data name="MarriedSurnamePlaceholder" xml:space="preserve"><value>Opsional (setelah menikah)</value></data>
   <data name="Gender" xml:space="preserve"><value>Jenis kelamin</value></data>
   <data name="Female" xml:space="preserve"><value>Perempuan</value></data>
   <data name="Male" xml:space="preserve"><value>Laki-laki</value></data>
@@ -45,7 +47,10 @@
   <data name="StatusPartner" xml:space="preserve"><value>Pasangan</value></data>
   <data name="StatusDivorced" xml:space="preserve"><value>Bercerai</value></data>
   <data name="StatusWidowed" xml:space="preserve"><value>Duda / Janda</value></data>
-  <data name="ParentsCount" xml:space="preserve"><value>Orang tua ({0} dari 2)</value></data>
+  <data name="ParentsCount" xml:space="preserve"><value>Orang tua ({0})</value></data>
+  <data name="RelationBiological" xml:space="preserve"><value>Kandung</value></data>
+  <data name="RelationStep" xml:space="preserve"><value>Tiri</value></data>
+  <data name="RelationAdopted" xml:space="preserve"><value>Angkat</value></data>
   <data name="LinkExistingParent" xml:space="preserve"><value>Pilih orang tua yang ada...</value></data>
 
   <data name="ShortBiography" xml:space="preserve"><value>Biografi singkat</value></data>
@@ -68,6 +73,7 @@
   <data name="DeletePerson" xml:space="preserve"><value>Hapus anggota</value></data>
 
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Focus" xml:space="preserve"><value>Fokus</value></data>
   <data name="Open" xml:space="preserve"><value>Buka</value></data>
   <data name="Save" xml:space="preserve"><value>Simpan</value></data>
   <data name="Sample" xml:space="preserve"><value>Contoh</value></data>
@@ -100,6 +106,24 @@
 
   <data name="Settings" xml:space="preserve"><value>Pengaturan</value></data>
   <data name="FontSize" xml:space="preserve"><value>Ukuran font</value></data>
+  <data name="NamingTradition" xml:space="preserve"><value>Sistem nama</value></data>
+  <data name="TraditionNone" xml:space="preserve"><value>Kustom (tanpa default)</value></data>
+  <data name="TraditionNoneShort" xml:space="preserve"><value>Kustom</value></data>
+  <data name="TraditionPatriarchal" xml:space="preserve"><value>Patriarkal</value></data>
+  <data name="TraditionMatriarchal" xml:space="preserve"><value>Matriarkal</value></data>
+  <data name="SurnameConflictTitle" xml:space="preserve"><value>Pilih nama belakang anak</value></data>
+  <data name="SurnameConflictDesc" xml:space="preserve"><value>Kedua orang tua memiliki nama belakang berbeda. Mana yang ingin dipakai?</value></data>
+  <data name="MarriedConflictTitle" xml:space="preserve"><value>Pilih nama setelah menikah</value></data>
+  <data name="MarriedConflictDesc" xml:space="preserve"><value>Ditemukan beberapa nama pasangan. Mana yang ingin dipakai setelah menikah?</value></data>
+  <data name="BirthConflictTitle" xml:space="preserve"><value>Pilih nama lahir</value></data>
+  <data name="BirthConflictDesc" xml:space="preserve"><value>Kedua orang tua memiliki nama belakang berbeda. Mana yang ingin dipakai?</value></data>
+  <data name="LeaveBlank" xml:space="preserve"><value>Kosongkan</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="AutoFillSurname" xml:space="preserve"><value>Isi otomatis nama belakang</value></data>
+  <data name="MsgSurnameFilled" xml:space="preserve"><value>Nama belakang {0} diperbarui.</value></data>
+  <data name="MsgNoSurnameSource" xml:space="preserve"><value>Tidak ada nama belakang orang tua atau pasangan untuk diisi.</value></data>
+  <data name="MsgImpossiblePartner" xml:space="preserve"><value>Tidak mungkin: orang tua dan anak tidak bisa dijadikan pasangan.</value></data>
+  <data name="MsgImpossibleCycle" xml:space="preserve"><value>Tidak mungkin: akan membuat hubungan keluarga melingkar.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Kecil</value></data>
   <data name="SizeNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="SizeLarge" xml:space="preserve"><value>Besar</value></data>
@@ -111,6 +135,10 @@
   <data name="ShowCountry" xml:space="preserve"><value>Negara / bendera</value></data>
   <data name="ShowPortrait" xml:space="preserve"><value>Foto</value></data>
   <data name="ShowBio" xml:space="preserve"><value>Tombol bio</value></data>
+  <data name="ShowMarriedSurname" xml:space="preserve"><value>Pakai nama setelah menikah</value></data>
+  <data name="AllowUnrestrictedLinks" xml:space="preserve"><value>Izinkan hubungan tanpa batas (incest)</value></data>
+  <data name="WarningTitle" xml:space="preserve"><value>PERINGATAN</value></data>
+  <data name="UnrestrictedWarning" xml:space="preserve"><value>Menghapus batasan pasangan orang tua/anak. Garis silsilah bisa bertumpuk atau terlihat aneh.</value></data>
 
   <data name="SupportText" xml:space="preserve"><value>Dukung</value></data>
   <data name="BuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
