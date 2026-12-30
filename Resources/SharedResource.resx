@@ -74,6 +74,7 @@
 
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
   <data name="Focus" xml:space="preserve"><value>Focus</value></data>
+  <data name="SelectMode" xml:space="preserve"><value>Select</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Redo" xml:space="preserve"><value>Redo</value></data>
   <data name="MsgUndone" xml:space="preserve"><value>Undone.</value></data>

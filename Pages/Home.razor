@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.5.0" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.5.1" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -109,7 +109,7 @@
                 </svg>
             </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.5.0" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.5.1" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -654,6 +654,9 @@
                 <button class="fb-tool-btn" @onclick="ZoomIn" title="Zoom in">+</button>
                 <span class="fb-tool-sep"></span>
                 <button class="fb-tool-btn @(ShowSettingsPopover ? "is-active" : "")" @onclick="() => ShowSettingsPopover = !ShowSettingsPopover">@L["Settings"]</button>
+                <button class="fb-tool-btn @(IsMultiSelectMode ? "is-active" : "")" @onclick="() => IsMultiSelectMode = !IsMultiSelectMode" title="@L["TipMultiSelect"]">
+                    @(MultiSelectedIds.Count >= 2 ? $"{L["SelectMode"]} ({MultiSelectedIds.Count})" : L["SelectMode"])
+                </button>
                 <button class="fb-tool-btn" @onclick="FocusSelectionOrTree">@L["Focus"]</button>
                 <button class="fb-tool-btn" @onclick="ResetView">@L["Reset"]</button>
                 <span class="fb-tool-sep"></span>
@@ -1317,6 +1320,12 @@
                 <h3 class="fb-modal-title">@L["ChangelogTitle"]</h3>
                 <div class="fb-changelog-list">
                     <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.5.1</div>
+                        <ul>
+                            <li>Added Select mode toggle button in dock for tap-to-multi-select on mobile &amp; desktop</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
                         <div class="fb-changelog-ver">v2.5.0</div>
                         <ul>
                             <li>Grouped context menu (Add relative, More actions)</li>
@@ -1389,7 +1398,7 @@
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
             <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
                 <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.5.0" alt="Bloodline" />
+                    <img class="fb-about-logo" src="favicon.svg?v=2.5.1" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
                         <span class="fb-about-ver">
@@ -1444,7 +1453,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.5.0";
+    private const string AppVersion = "2.5.1";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
@@ -1465,6 +1474,7 @@
     private TreeLayoutResult Layout { get; set; } = new();
     private bool ShowStartScreen { get; set; } = true;
     private bool IsSidebarOpen { get; set; } = true;
+    private bool IsMultiSelectMode { get; set; }
     private string NewBloodlineName { get; set; } = string.Empty;
     private string? SelectedId { get; set; }
     private HashSet<string> MultiSelectedIds { get; } = new();
@@ -1675,6 +1685,7 @@
             ShowStartNewPrompt = false;
             ShowReplaceSavedPrompt = false;
             ShowSettingsPopover = false;
+            IsMultiSelectMode = false;
             ContextTargetId = null;
             ClearMultiSelection();
             StateHasChanged();
@@ -2007,7 +2018,7 @@
 
     private void HandleCardClick(string id, MouseEventArgs e)
     {
-        if (e.CtrlKey || e.ShiftKey || e.MetaKey)
+        if (IsMultiSelectMode || e.CtrlKey || e.ShiftKey || e.MetaKey)
         {
             ToggleMultiSelect(id);
             return;
