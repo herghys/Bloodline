@@ -3,6 +3,7 @@
 @using System.Text
 @using FamilyBuilder.Models
 @using FamilyBuilder.Services
+@implements IDisposable
 @inject FamilyTreeService TreeService
 @inject TreeLayoutService LayoutService
 @inject LocalizationService L
@@ -27,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.0.0" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.2.2" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -84,6 +85,7 @@
                         <span>@L["PayPal"]</span>
                     </a>
                 </div>
+                <div class="fb-version">v@(AppVersion)</div>
             </div>
         </div>
     }
@@ -92,7 +94,7 @@
     <header class="fb-topbar">
         <div class="fb-topbar-left">
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.0.0" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.2.2" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -602,6 +604,19 @@
             }
 
             <div class="fb-canvas-dock" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+                <button class="fb-tool-btn fb-tool-icon" @onclick="UndoAsync" disabled="@(UndoStack.Count == 0)" title="@($"{L["Undo"]} (Ctrl+Z)")" aria-label="@L["Undo"]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 14 4 9l5-5"></path>
+                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                    </svg>
+                </button>
+                <button class="fb-tool-btn fb-tool-icon" @onclick="RedoAsync" disabled="@(RedoStack.Count == 0)" title="@($"{L["Redo"]} (Ctrl+Y)")" aria-label="@L["Redo"]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 14 5-5-5-5"></path>
+                        <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+                    </svg>
+                </button>
+                <span class="fb-tool-sep"></span>
                 <button class="fb-tool-btn" @onclick="ZoomOut" title="Zoom out">−</button>
                 <span class="fb-zoom-text">@($"{(int)Math.Round(Zoom * 100)}%")</span>
                 <button class="fb-tool-btn" @onclick="ZoomIn" title="Zoom in">+</button>
@@ -845,6 +860,8 @@
                     </svg>
                     <span>@L["PayPal"]</span>
                 </a>
+                <span aria-hidden="true">·</span>
+                <span class="fb-float-version">v@(AppVersion)</span>
             </div>
 
             @if (!string.IsNullOrEmpty(StatusMessage))
@@ -878,6 +895,24 @@
             </div>
         </div>
     }
+    @if (ShowStartNewPrompt)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowStartNewPrompt = false">
+            <div class="fb-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["StartNewConfirmTitle"]</h3>
+                <p class="fb-modal-desc">@L["StartNewConfirmDesc"]</p>
+                <div class="fb-modal-choices">
+                    <button type="button" class="fb-btn fb-btn-sage fb-btn-block" @onclick="SaveAndGoToStartAsync">
+                        @L["SaveAndLeave"]
+                    </button>
+                    <button type="button" class="fb-btn fb-btn-danger fb-btn-block" @onclick="LeaveWithoutSavingAsync">
+                        @L["LeaveWithoutSaving"]
+                    </button>
+                </div>
+                <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="() => ShowStartNewPrompt = false">@L["Cancel"]</button>
+            </div>
+        </div>
+    }
     }
 </div>
 
@@ -893,12 +928,21 @@
 </datalist>
 
 @code {
+    private const string AppVersion = "2.2.2";
     private const string LocalStorageKey = "family_builder_autosave_v1";
+    private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
     private const string LangStorageKey = "family_builder_lang";
     private const string ThemeStorageKey = "family_builder_theme";
+    private const int MaxHistory = 40;
 
     private record SessionState(bool InTree, string? SelectedId, double Zoom, double PanX, double PanY);
+    private record HistoryState(List<string> Undo, List<string> Redo);
+
+    private List<string> UndoStack { get; set; } = new();
+    private List<string> RedoStack { get; set; } = new();
+    private string? _lastSnapshotJson;
+    private DotNetObjectReference<Home>? _undoDotNetRef;
 
     private FamilyTreeData Tree { get; set; } = new();
     private FamilyTreeData? CachedTree { get; set; }
@@ -927,6 +971,7 @@
     private bool ShowDraftCountryMenu { get; set; }
     private bool ShowSelectedCountryMenu { get; set; }
     private bool ShowSettingsPopover { get; set; }
+    private bool ShowStartNewPrompt { get; set; }
     private int PartnerSelectKey { get; set; }
     private int ParentSelectKey { get; set; }
 
@@ -993,8 +1038,11 @@
                     Zoom = Math.Clamp(session.Zoom, 0.4, 2.0);
                     PanX = session.PanX;
                     PanY = session.PanY;
+                    _lastSnapshotJson = TreeService.Serialize(Tree);
+                    await LoadHistoryAsync();
                     RecomputeLayout();
                     ShowStartScreen = false;
+                    await RegisterUndoShortcutsAsync();
                     return;
                 }
             }
@@ -1005,6 +1053,120 @@
         }
 
         ShowStartScreen = true;
+        await RegisterUndoShortcutsAsync();
+    }
+
+    private async Task RegisterUndoShortcutsAsync()
+    {
+        try
+        {
+            _undoDotNetRef ??= DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("familyTreeInterop.registerUndoRedo", _undoDotNetRef);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        try
+        {
+            var raw = await JS.InvokeAsync<string?>("familyTreeInterop.loadLocal", HistoryStorageKey);
+            if (string.IsNullOrWhiteSpace(raw)) return;
+            var state = System.Text.Json.JsonSerializer.Deserialize<HistoryState>(raw);
+            if (state is null) return;
+            UndoStack = state.Undo?.TakeLast(MaxHistory).ToList() ?? new();
+            RedoStack = state.Redo?.TakeLast(MaxHistory).ToList() ?? new();
+        }
+        catch
+        {
+            UndoStack = new();
+            RedoStack = new();
+        }
+    }
+
+    private async Task SaveHistoryAsync()
+    {
+        while (UndoStack.Count > MaxHistory) UndoStack.RemoveAt(0);
+        while (RedoStack.Count > MaxHistory) RedoStack.RemoveAt(0);
+
+        try
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(new HistoryState(UndoStack, RedoStack));
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", HistoryStorageKey, json);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnUndoShortcut()
+    {
+        if (ShowStartScreen) return;
+        await UndoAsync();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnRedoShortcut()
+    {
+        if (ShowStartScreen) return;
+        await RedoAsync();
+        StateHasChanged();
+    }
+
+    private async Task UndoAsync()
+    {
+        if (UndoStack.Count == 0) return;
+        var currentJson = TreeService.Serialize(Tree);
+        var prevJson = UndoStack[^1];
+        UndoStack.RemoveAt(UndoStack.Count - 1);
+        RedoStack.Add(currentJson);
+        await ApplySnapshotAsync(prevJson);
+        ShowStatus(L["MsgUndone"]);
+    }
+
+    private async Task RedoAsync()
+    {
+        if (RedoStack.Count == 0) return;
+        var currentJson = TreeService.Serialize(Tree);
+        var nextJson = RedoStack[^1];
+        RedoStack.RemoveAt(RedoStack.Count - 1);
+        UndoStack.Add(currentJson);
+        await ApplySnapshotAsync(nextJson);
+        ShowStatus(L["MsgRedone"]);
+    }
+
+    private async Task ApplySnapshotAsync(string snapshotJson)
+    {
+        Tree = TreeService.Deserialize(snapshotJson);
+        if (Tree.Theme is "royal" or "modern")
+        {
+            CurrentTheme = Tree.Theme;
+        }
+        if (SelectedId is not null && Tree.People.All(p => p.Id != SelectedId))
+        {
+            SelectedId = null;
+        }
+        _lastSnapshotJson = TreeService.Serialize(Tree);
+        RecomputeLayout();
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", LocalStorageKey, _lastSnapshotJson);
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", ThemeStorageKey, CurrentTheme);
+        }
+        catch (JSException)
+        {
+        }
+        await SaveHistoryAsync();
+        await SaveSessionAsync();
+    }
+
+    public void Dispose()
+    {
+        _undoDotNetRef?.Dispose();
     }
 
     private async Task SaveSessionAsync()
@@ -1022,8 +1184,26 @@
 
     private async Task GoToStartScreenAsync()
     {
+        if (Tree.People.Count > 0)
+        {
+            ShowStartNewPrompt = true;
+            return;
+        }
+        await LeaveWithoutSavingAsync();
+    }
+
+    private async Task SaveAndGoToStartAsync()
+    {
+        await SaveJsonAsync();
+        await LeaveWithoutSavingAsync();
+    }
+
+    private async Task LeaveWithoutSavingAsync()
+    {
+        ShowStartNewPrompt = false;
         CachedTree = Tree;
         ShowStartScreen = true;
+        await ClearHistoryAsync();
         await SaveSessionAsync();
     }
 
@@ -1033,6 +1213,14 @@
         {
             _ = StartNewBloodlineAsync();
         }
+    }
+
+    private async Task ClearHistoryAsync()
+    {
+        UndoStack.Clear();
+        RedoStack.Clear();
+        _lastSnapshotJson = TreeService.Serialize(Tree);
+        await SaveHistoryAsync();
     }
 
     private async Task StartNewBloodlineAsync()
@@ -1048,6 +1236,7 @@
         ExpandedBioIds.Clear();
         ResetView();
         ShowStartScreen = false;
+        await ClearHistoryAsync();
         await OnTreeChangedAsync();
         await SaveSessionAsync();
     }
@@ -1063,6 +1252,8 @@
         SelectedId = null;
         ExpandedBioIds.Clear();
         ResetView();
+        _lastSnapshotJson = TreeService.Serialize(Tree);
+        await LoadHistoryAsync();
         RecomputeLayout();
         ShowStartScreen = false;
         await SaveSessionAsync();
@@ -1074,6 +1265,7 @@
         if (Tree.People.Count > 0 || !string.IsNullOrWhiteSpace(Tree.Title))
         {
             ShowStartScreen = false;
+            await ClearHistoryAsync();
             await SaveSessionAsync();
         }
     }
@@ -1086,6 +1278,7 @@
         ExpandedBioIds.Clear();
         ResetView();
         ShowStartScreen = false;
+        await ClearHistoryAsync();
         await OnTreeChangedAsync();
         await SaveSessionAsync();
         ShowStatus(L["MsgLoadedSample"]);
@@ -1144,6 +1337,14 @@
     {
         RecomputeLayout();
         var json = TreeService.Serialize(Tree);
+        if (!string.IsNullOrEmpty(_lastSnapshotJson) && !string.Equals(_lastSnapshotJson, json, StringComparison.Ordinal))
+        {
+            UndoStack.Add(_lastSnapshotJson);
+            if (UndoStack.Count > MaxHistory) UndoStack.RemoveAt(0);
+            RedoStack.Clear();
+            await SaveHistoryAsync();
+        }
+        _lastSnapshotJson = json;
         try
         {
             await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", LocalStorageKey, json);

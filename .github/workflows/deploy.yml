@@ -37,7 +37,7 @@ jobs:
           REPO_NAME="${{ github.event.repository.name }}"
           BUILD_VER="${GITHUB_SHA::7}"
           sed -i "s|<base href=\"/\" />|<base href=\"/${REPO_NAME}/\" />|g" release/wwwroot/index.html
-          sed -i "s|?v=2.0.0|?v=${BUILD_VER}|g" release/wwwroot/index.html
+          sed -i "s|?v=2.2.2|?v=${BUILD_VER}|g" release/wwwroot/index.html
           cp release/wwwroot/index.html release/wwwroot/404.html
           touch release/wwwroot/.nojekyll
 
