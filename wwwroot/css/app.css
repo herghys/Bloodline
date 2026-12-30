@@ -1587,10 +1587,11 @@ html, body {
 
 .fb-card-check {
     position: absolute;
-    top: -9px;
-    right: -9px;
-    width: 20px;
-    height: 20px;
+    top: -11px;
+    right: -11px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     border-radius: 50%;
     background: var(--surface);
     border: 2px solid var(--line-strong);
@@ -1598,9 +1599,14 @@ html, body {
     align-items: center;
     justify-content: center;
     color: #ffffff;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
-    pointer-events: none;
-    z-index: 4;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+    z-index: 6;
+}
+
+.fb-card-check:hover {
+    border-color: var(--sage-dark);
+    transform: scale(1.08);
 }
 
 .fb-card-check.is-checked {
