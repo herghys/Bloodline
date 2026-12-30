@@ -1,0 +1,55 @@
+@inject LocalizationService L
+
+<div class="fb-modal-backdrop" @onclick="OnClose">
+    <div class="fb-modal fb-export-modal" @onclick:stopPropagation="true">
+        <h3 class="fb-modal-title">@L["ExportTitle"]</h3>
+        <p class="fb-modal-desc">@L["ExportSubtitle"]</p>
+        <div class="fb-export-list">
+            <button type="button" class="fb-export-item" @onclick="OnExportJpeg">
+                <span class="fb-export-badge is-jpeg">JPEG</span>
+                <span class="fb-export-text">
+                    <strong>@L["ExportJpegTitle"]</strong>
+                    <small>@L["ExportJpegDesc"]</small>
+                </span>
+            </button>
+            <button type="button" class="fb-export-item" @onclick="OnExportPng">
+                <span class="fb-export-badge is-png">PNG</span>
+                <span class="fb-export-text">
+                    <strong>@L["ExportPngTitle"]</strong>
+                    <small>@L["ExportPngDesc"]</small>
+                </span>
+            </button>
+            <button type="button" class="fb-export-item" @onclick="OnExportSvg">
+                <span class="fb-export-badge is-svg">SVG</span>
+                <span class="fb-export-text">
+                    <strong>@L["ExportSvgTitle"]</strong>
+                    <small>@L["ExportSvgDesc"]</small>
+                </span>
+            </button>
+            <button type="button" class="fb-export-item" @onclick="OnExportPdf">
+                <span class="fb-export-badge is-pdf">PDF</span>
+                <span class="fb-export-text">
+                    <strong>@L["ExportPdfTitle"]</strong>
+                    <small>@L["ExportPdfDesc"]</small>
+                </span>
+            </button>
+            <button type="button" class="fb-export-item" @onclick="OnExportCsv">
+                <span class="fb-export-badge is-csv">CSV</span>
+                <span class="fb-export-text">
+                    <strong>@L["ExportCsvTitle"]</strong>
+                    <small>@L["ExportCsvDesc"]</small>
+                </span>
+            </button>
+        </div>
+        <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="OnClose">@L["Cancel"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnExportJpeg { get; set; }
+    [Parameter] public EventCallback OnExportPng { get; set; }
+    [Parameter] public EventCallback OnExportSvg { get; set; }
+    [Parameter] public EventCallback OnExportPdf { get; set; }
+    [Parameter] public EventCallback OnExportCsv { get; set; }
+}

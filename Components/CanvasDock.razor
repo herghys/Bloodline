@@ -1,0 +1,69 @@
+@inject LocalizationService L
+
+<div class="fb-canvas-dock" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+    <button class="fb-tool-btn fb-tool-icon" @onclick="OnUndo" disabled="@(!CanUndo)" title="@($"{L["Undo"]} (Ctrl+Z)")" aria-label="@L["Undo"]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5"></path>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+        </svg>
+    </button>
+    <button class="fb-tool-btn fb-tool-icon" @onclick="OnRedo" disabled="@(!CanRedo)" title="@($"{L["Redo"]} (Ctrl+Y)")" aria-label="@L["Redo"]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 14 5-5-5-5"></path>
+            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+        </svg>
+    </button>
+    <span class="fb-tool-sep"></span>
+    <button class="fb-tool-btn" @onclick="OnZoomOut" title="Zoom out">−</button>
+    <span class="fb-zoom-text">@($"{(int)Math.Round(Zoom * 100)}%")</span>
+    <button class="fb-tool-btn" @onclick="OnZoomIn" title="Zoom in">+</button>
+    <span class="fb-tool-sep"></span>
+    <button class="fb-tool-btn @(ShowSettings ? "is-active" : "")" @onclick="OnToggleSettings">@L["Settings"]</button>
+    <button class="fb-tool-btn @(IsMultiSelectMode ? "is-active" : "")" @onclick="OnToggleSelectMode" title="@L["TipMultiSelect"]">
+        @(SelectedCount >= 2 ? $"{L["SelectMode"]} ({SelectedCount})" : L["SelectMode"])
+    </button>
+    <button class="fb-tool-btn" @onclick="OnFocus">@L["Focus"]</button>
+    <button class="fb-tool-btn" @onclick="OnReset">@L["Reset"]</button>
+    <span class="fb-tool-sep"></span>
+    <label class="fb-tool-btn fb-file-btn">
+        @L["Open"]
+        <InputFile OnChange="OnOpenFile" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
+    </label>
+    <button class="fb-tool-btn" @onclick="OnSave" disabled="@(!HasPeople)">@L["Save"]</button>
+    <button class="fb-tool-btn" @onclick="OnExport" disabled="@(!HasPeople)">@L["Export"]</button>
+    <span class="fb-tool-sep"></span>
+    <button class="fb-tool-btn" @onclick="OnSample">@L["Sample"]</button>
+    <button class="fb-tool-btn" @onclick="OnClear">@L["Clear"]</button>
+    <span class="fb-tool-sep"></span>
+    <button type="button" class="fb-tool-btn fb-tool-icon" @onclick="OnHelp" title="@($"{L["ShortcutsTitle"]} (?)")" aria-label="@L["ShortcutsTitle"]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+    </button>
+</div>
+
+@code {
+    [Parameter] public bool CanUndo { get; set; }
+    [Parameter] public bool CanRedo { get; set; }
+    [Parameter] public double Zoom { get; set; } = 1.0;
+    [Parameter] public bool ShowSettings { get; set; }
+    [Parameter] public bool IsMultiSelectMode { get; set; }
+    [Parameter] public int SelectedCount { get; set; }
+    [Parameter] public bool HasPeople { get; set; }
+    [Parameter] public EventCallback OnUndo { get; set; }
+    [Parameter] public EventCallback OnRedo { get; set; }
+    [Parameter] public EventCallback OnZoomIn { get; set; }
+    [Parameter] public EventCallback OnZoomOut { get; set; }
+    [Parameter] public EventCallback OnToggleSettings { get; set; }
+    [Parameter] public EventCallback OnToggleSelectMode { get; set; }
+    [Parameter] public EventCallback OnFocus { get; set; }
+    [Parameter] public EventCallback OnReset { get; set; }
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnOpenFile { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnExport { get; set; }
+    [Parameter] public EventCallback OnSample { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+    [Parameter] public EventCallback OnHelp { get; set; }
+}

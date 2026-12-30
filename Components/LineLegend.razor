@@ -1,0 +1,61 @@
+@inject LocalizationService L
+
+<div class="fb-legend-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+    @if (IsOpen)
+    {
+        <div class="fb-legend-card" role="region" aria-label="@L["LegendTitle"]">
+            <div class="fb-legend-title">
+                <span>@L["LegendTitle"]</span>
+                <button type="button" class="fb-legend-expand-btn" @onclick="OnEnlarge" title="@L["Enlarge"]" aria-label="@L["Enlarge"]">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#2c3646" stroke-width="2.4" /></svg>
+                <span>@L["LegendBioMarried"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="14" aria-hidden="true">
+                    <line x1="0" y1="7" x2="44" y2="7" stroke="#8e3b3b" stroke-width="2.4" stroke-dasharray="6 4" />
+                    <line x1="19" y1="12" x2="22" y2="2" stroke="#8e3b3b" stroke-width="2" />
+                    <line x1="23" y1="12" x2="26" y2="2" stroke="#8e3b3b" stroke-width="2" />
+                </svg>
+                <span>@L["LegendDivorced"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 4" /></svg>
+                <span>@L["LegendWidowed"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#5b6472" stroke-width="2.2" stroke-dasharray="7 4" /></svg>
+                <span>@L["LegendStep"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#1f7a5c" stroke-width="2.6" stroke-dasharray="3 4" /></svg>
+                <span>@L["LegendAdopted"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#8c6d3f" stroke-width="2.4" stroke-dasharray="6 3" /></svg>
+                <span>@L["LegendCrossGen"]</span>
+            </div>
+            <div class="fb-legend-row">
+                <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#b33a3a" stroke-width="2.6" stroke-dasharray="7 3" /></svg>
+                <span>@L["LegendUnusual"]</span>
+            </div>
+        </div>
+    }
+    <button type="button" class="fb-legend-toggle" @onclick="OnToggle" aria-expanded="@IsOpen">
+        <span>@L["Legend"]</span>
+    </button>
+</div>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+    [Parameter] public EventCallback OnEnlarge { get; set; }
+}
