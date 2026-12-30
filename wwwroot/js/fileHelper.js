@@ -46,6 +46,38 @@ window.familyTreeInterop = {
     isMobileViewport: function () {
         return window.innerWidth <= 768;
     },
+    positionContextMenu: function (clientX, clientY) {
+        requestAnimationFrame(() => {
+            const canvas = document.querySelector(".fb-canvas");
+            const menu = document.querySelector(".fb-ctx-menu");
+            if (!canvas || !menu) return;
+
+            const cRect = canvas.getBoundingClientRect();
+            const mRect = menu.getBoundingClientRect();
+            const pad = 8;
+
+            let x = clientX - cRect.left;
+            let y = clientY - cRect.top;
+
+            if (x + mRect.width + pad > cRect.width) {
+                x = Math.max(pad, cRect.width - mRect.width - pad);
+            }
+            if (y + mRect.height + pad > cRect.height) {
+                // Prefer flipping upward above the cursor when near the bottom.
+                const flippedY = y - mRect.height;
+                y = flippedY >= pad
+                    ? flippedY
+                    : Math.max(pad, cRect.height - mRect.height - pad);
+            }
+
+            x = Math.max(pad, x);
+            y = Math.max(pad, y);
+
+            menu.style.left = `${Math.round(x)}px`;
+            menu.style.top = `${Math.round(y)}px`;
+            menu.style.visibility = "visible";
+        });
+    },
     registerUndoRedo: function (dotNetRef) {
         if (window._bloodlineUndoHandler) {
             window.removeEventListener("keydown", window._bloodlineUndoHandler);
