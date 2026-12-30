@@ -26,7 +26,5 @@ public class LocalizationService
     {
         var code = lang == "id" ? "id" : "en";
         _culture = new CultureInfo(code);
-        CultureInfo.DefaultThreadCurrentCulture = _culture;
-        CultureInfo.DefaultThreadCurrentUICulture = _culture;
     }
 }
