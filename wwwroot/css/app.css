@@ -1585,6 +1585,36 @@ html, body {
     color: #ffffff;
 }
 
+.fb-card-check {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.fb-card-check.is-checked {
+    background: var(--sage-dark);
+    border-color: var(--sage-dark);
+    color: var(--gold-light);
+}
+
+.fb-app[data-theme="modern"] .fb-card-check.is-checked {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
 .fb-card-main {
     display: flex;
     align-items: center;
