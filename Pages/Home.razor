@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.5.2" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.5.3" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -109,7 +109,7 @@
                 </svg>
             </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.5.2" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.5.3" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -754,6 +754,19 @@
                                 <span class="fb-card-anchor-badge">@L["AnchorBadge"]</span>
                             }
 
+                            @if (IsMultiSelectMode)
+                            {
+                                var isChecked = MultiSelectedIds.Contains(person.Id);
+                                <span class="fb-card-check @(isChecked ? "is-checked" : "")" aria-hidden="true">
+                                    @if (isChecked)
+                                    {
+                                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 8.5 6.5 12 13 4.5"></polyline>
+                                        </svg>
+                                    }
+                                </span>
+                            }
+
                             <div class="fb-card-main">
                                 @if (Tree.Settings.ShowPortrait)
                                 {
@@ -1320,6 +1333,12 @@
                 <h3 class="fb-modal-title">@L["ChangelogTitle"]</h3>
                 <div class="fb-changelog-list">
                     <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.5.3</div>
+                        <ul>
+                            <li>Added circular selection checkboxes on cards when Select mode is active</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
                         <div class="fb-changelog-ver">v2.5.2</div>
                         <ul>
                             <li>Fixed mobile viewport height (100dvh + safe area padding) so Legend, Support, and sidebar bottom are no longer cropped behind browser toolbars</li>
@@ -1404,7 +1423,7 @@
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
             <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
                 <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.5.2" alt="Bloodline" />
+                    <img class="fb-about-logo" src="favicon.svg?v=2.5.3" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
                         <span class="fb-about-ver">
@@ -1459,7 +1478,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.5.2";
+    private const string AppVersion = "2.5.3";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
