@@ -108,6 +108,13 @@ public class TreeLayoutService
 
             foreach (var unit in units)
             {
+                if (g > 0 && unit.Count > 1)
+                {
+                    unit.Sort((a, b) =>
+                        GetPersonParentAverageX(a, nodeMap, cardW)
+                            .CompareTo(GetPersonParentAverageX(b, nodeMap, cardW)));
+                }
+
                 for (var i = 0; i < unit.Count; i++)
                 {
                     var p = unit[i];
@@ -123,6 +130,7 @@ public class TreeLayoutService
 
         // Build partner connector lines.
         var drawnSpousePairs = new HashSet<string>();
+        var crossGenIndex = 0;
         foreach (var node in result.Nodes)
         {
             foreach (var link in node.Person.Partners)
@@ -158,12 +166,25 @@ public class TreeLayoutService
                 }
                 else
                 {
-                    result.Lines.Add(new LayoutLine(
-                        node.X + cardW / 2.0,
-                        node.Y + cardH / 2.0,
-                        spouseNode.X + cardW / 2.0,
-                        spouseNode.Y + cardH / 2.0,
-                        lineKind));
+                    // Cross-generation partner link: give each pair its own lane Y and distinct color.
+                    var upper = node.Y <= spouseNode.Y ? node : spouseNode;
+                    var lower = node.Y <= spouseNode.Y ? spouseNode : node;
+                    var colorSlot = crossGenIndex % 5;
+                    var crossKind = link.Status == RelationshipStatus.Divorced
+                        ? "spouse-divorced"
+                        : $"spouse-crossgen-{colorSlot}";
+
+                    var xFrac = 0.16 + ((crossGenIndex % 3) * 0.10);
+                    var startX = upper.X + (cardW * xFrac);
+                    var startY = upper.Y + cardH;
+                    var endX = lower.X + (cardW * xFrac);
+                    var endY = lower.Y;
+                    var laneY = upper.Y + cardH + 10 + ((crossGenIndex % 4) * 8);
+                    crossGenIndex++;
+
+                    result.Lines.Add(new LayoutLine(startX, startY, startX, laneY, crossKind));
+                    result.Lines.Add(new LayoutLine(startX, laneY, endX, laneY, crossKind));
+                    result.Lines.Add(new LayoutLine(endX, laneY, endX, endY, crossKind));
                 }
             }
         }
@@ -171,7 +192,11 @@ public class TreeLayoutService
         // Build parent-child orthogonal lines grouped by parent set.
         var childGroups = data.People
             .Where(p => p.ParentIds.Count > 0)
-            .GroupBy(p => string.Join("|", p.ParentIds.Where(byId.ContainsKey).OrderBy(x => x)));
+            .GroupBy(p => string.Join("|", p.ParentIds.Where(byId.ContainsKey).OrderBy(x => x)))
+            .ToList();
+
+        // Track placed horizontal bus intervals per target child row so overlapping buses never merge into one line.
+        var placedBusesByRow = new Dictionary<int, List<(double MinX, double MaxX, double Y)>>();
 
         foreach (var group in childGroups)
         {
@@ -219,31 +244,133 @@ public class TreeLayoutService
                 continue;
 
             var childTopY = childNodes.Min(c => c.Y);
-            var busY = Math.Max(anchorY + 24, childTopY - (VerticalGap / 2.0));
-
-            // Vertical trunk down from anchor to bus.
-            result.Lines.Add(new LayoutLine(anchorX, anchorY, anchorX, busY, "parent"));
-
             var minBusX = Math.Min(anchorX, childNodes.Min(c => c.X + cardW / 2.0));
             var maxBusX = Math.Max(anchorX, childNodes.Max(c => c.X + cardW / 2.0));
+            var rowKey = (int)Math.Round(childTopY);
+
+            if (!placedBusesByRow.TryGetValue(rowKey, out var rowBuses))
+            {
+                rowBuses = new List<(double, double, double)>();
+                placedBusesByRow[rowKey] = rowBuses;
+            }
+
+            // Clean straight drop when a single child is nearly aligned with the parent anchor.
+            if (childNodes.Count == 1)
+            {
+                var c = childNodes[0];
+                var cx = c.X + cardW / 2.0;
+                if (Math.Abs(cx - anchorX) <= 12)
+                {
+                    var dropKind = GetChildLineKind(c.Person, parentIds);
+                    var alignedX = Math.Round((anchorX + cx) / 2.0);
+                    result.Lines.Add(new LayoutLine(alignedX, anchorY, alignedX, c.Y, dropKind));
+                    continue;
+                }
+            }
+
+            // Compute busY safely using non-overlapping lanes whenever two buses share X range.
+            double busY;
+            var laneIndex = 0;
+            var isUnusual = false;
+
+            if (anchorY + 28 <= childTopY)
+            {
+                var preferredY = Math.Max(anchorY + 24, childTopY - (VerticalGap / 2.0));
+                var minY = anchorY + 14;
+                var maxY = childTopY - 14;
+                busY = minY <= maxY ? Math.Clamp(preferredY, minY, maxY) : (anchorY + childTopY) / 2.0;
+
+                if (minY <= maxY)
+                {
+                    double[] offsets = { 0, -14, 14, -26, 26 };
+                    for (var i = 0; i < offsets.Length; i++)
+                    {
+                        var candidateY = Math.Clamp(preferredY + offsets[i], minY, maxY);
+                        var overlaps = rowBuses.Any(b =>
+                            Math.Abs(b.Y - candidateY) < 8
+                            && !(maxBusX < b.MinX - 4 || minBusX > b.MaxX + 4));
+                        if (!overlaps)
+                        {
+                            busY = candidateY;
+                            laneIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // Inverted or same-generation link: route slightly below the lower card with a warning color.
+                isUnusual = true;
+                var lowestBottom = Math.Max(parentNodes.Max(n => n.Y + cardH), childNodes.Max(c => c.Y + cardH));
+                busY = lowestBottom + 22 + (rowBuses.Count % 3) * 10;
+                totalHeight = Math.Max(totalHeight, busY + PaddingY);
+            }
+
+            rowBuses.Add((minBusX, maxBusX, busY));
+
+            // Assign a distinct color when multiple buses share a row so parallel/crossing lines are easy to trace.
+            var busKind = isUnusual
+                ? "parent-unusual"
+                : laneIndex switch
+                {
+                    1 => "parent-alt-1",
+                    2 => "parent-alt-2",
+                    3 => "parent-alt-3",
+                    4 => "parent-alt-4",
+                    _ => "parent"
+                };
+
+            // Vertical trunk down from anchor to bus.
+            result.Lines.Add(new LayoutLine(anchorX, anchorY, anchorX, busY, busKind));
 
             // Horizontal bus connecting trunk and all children.
             if (Math.Abs(maxBusX - minBusX) > 0.5)
             {
-                result.Lines.Add(new LayoutLine(minBusX, busY, maxBusX, busY, "parent"));
+                result.Lines.Add(new LayoutLine(minBusX, busY, maxBusX, busY, busKind));
             }
 
             // Vertical drops to each child card.
             foreach (var child in childNodes)
             {
                 var cx = child.X + cardW / 2.0;
-                result.Lines.Add(new LayoutLine(cx, busY, cx, child.Y, "parent"));
+                var relKind = GetChildLineKind(child.Person, parentIds);
+                var dropKind = relKind == "parent" ? busKind : relKind;
+                result.Lines.Add(new LayoutLine(cx, busY, cx, child.Y, dropKind));
             }
         }
 
         result.Width = totalWidth;
         result.Height = totalHeight;
         return result;
+    }
+
+    private static string GetChildLineKind(PersonNode child, string[] groupParentIds)
+    {
+        var types = groupParentIds.Select(child.GetParentType).ToList();
+        if (types.Count > 0 && types.All(t => t == ParentRelationType.Step))
+            return "parent-step";
+        if (types.Count > 0 && types.All(t => t == ParentRelationType.Adopted))
+            return "parent-adopted";
+        if (types.Any(t => t == ParentRelationType.Step))
+            return "parent-step";
+        if (types.Any(t => t == ParentRelationType.Adopted))
+            return "parent-adopted";
+        return "parent";
+    }
+
+    private static double GetPersonParentAverageX(PersonNode p, Dictionary<string, LayoutNode> nodeMap, double cardW)
+    {
+        var xs = new List<double>();
+        foreach (var pid in p.ParentIds)
+        {
+            if (nodeMap.TryGetValue(pid, out var pNode))
+            {
+                xs.Add(pNode.X + cardW / 2.0);
+            }
+        }
+
+        return xs.Count == 0 ? double.MaxValue / 2 : xs.Average();
     }
 
     private static double GetParentAverageX(List<PersonNode> unit, Dictionary<string, LayoutNode> nodeMap, double cardW)
@@ -285,19 +412,22 @@ public class TreeLayoutService
                 }
             }
 
-            // Keep partners on the same generation where possible.
+            // Keep partners on the same generation only when it doesn't pull an ancestor/parent down to their children's row.
             foreach (var p in people)
             {
                 foreach (var link in p.Partners)
                 {
                     if (!byId.ContainsKey(link.PartnerId)) continue;
+                    var partner = byId[link.PartnerId];
+                    if (IsAncestor(byId, p.Id, partner.Id) || IsAncestor(byId, partner.Id, p.Id)) continue;
+
                     var max = Math.Max(gens[p.Id], gens[link.PartnerId]);
-                    if (gens[p.Id] < max)
+                    if (gens[p.Id] < max && !HasChildAtOrBelowGen(people, p.Id, gens, max))
                     {
                         gens[p.Id] = max;
                         changed = true;
                     }
-                    if (gens[link.PartnerId] < max)
+                    if (gens[link.PartnerId] < max && !HasChildAtOrBelowGen(people, partner.Id, gens, max))
                     {
                         gens[link.PartnerId] = max;
                         changed = true;
@@ -309,5 +439,30 @@ public class TreeLayoutService
         }
 
         return gens;
+    }
+
+    private static bool HasChildAtOrBelowGen(List<PersonNode> people, string parentId, Dictionary<string, int> gens, int candidateGen) =>
+        people.Any(c => c.ParentIds.Contains(parentId) && gens[c.Id] <= candidateGen);
+
+    private static bool IsAncestor(Dictionary<string, PersonNode> byId, string possibleAncestorId, string personId)
+    {
+        var visited = new HashSet<string>();
+        var stack = new Stack<string>();
+        if (byId.TryGetValue(personId, out var start))
+        {
+            foreach (var pid in start.ParentIds) stack.Push(pid);
+        }
+
+        while (stack.Count > 0)
+        {
+            var currentId = stack.Pop();
+            if (!visited.Add(currentId)) continue;
+            if (currentId == possibleAncestorId) return true;
+            if (byId.TryGetValue(currentId, out var current))
+            {
+                foreach (var pid in current.ParentIds) stack.Push(pid);
+            }
+        }
+        return false;
     }
 }

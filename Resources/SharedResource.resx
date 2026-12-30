@@ -24,6 +24,8 @@
   <data name="FirstNamePlaceholder" xml:space="preserve"><value>e.g. Alistair</value></data>
   <data name="Surname" xml:space="preserve"><value>Surname</value></data>
   <data name="SurnamePlaceholder" xml:space="preserve"><value>e.g. Valemont</value></data>
+  <data name="MarriedSurname" xml:space="preserve"><value>Married surname</value></data>
+  <data name="MarriedSurnamePlaceholder" xml:space="preserve"><value>Optional (after marriage)</value></data>
   <data name="Gender" xml:space="preserve"><value>Gender</value></data>
   <data name="Female" xml:space="preserve"><value>Female</value></data>
   <data name="Male" xml:space="preserve"><value>Male</value></data>
@@ -45,7 +47,10 @@
   <data name="StatusPartner" xml:space="preserve"><value>Partner</value></data>
   <data name="StatusDivorced" xml:space="preserve"><value>Divorced</value></data>
   <data name="StatusWidowed" xml:space="preserve"><value>Widowed</value></data>
-  <data name="ParentsCount" xml:space="preserve"><value>Parents ({0} of 2)</value></data>
+  <data name="ParentsCount" xml:space="preserve"><value>Parents ({0})</value></data>
+  <data name="RelationBiological" xml:space="preserve"><value>Biological</value></data>
+  <data name="RelationStep" xml:space="preserve"><value>Step</value></data>
+  <data name="RelationAdopted" xml:space="preserve"><value>Adopted</value></data>
   <data name="LinkExistingParent" xml:space="preserve"><value>Link existing parent...</value></data>
 
   <data name="ShortBiography" xml:space="preserve"><value>Short biography</value></data>
@@ -68,6 +73,7 @@
   <data name="DeletePerson" xml:space="preserve"><value>Delete person</value></data>
 
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Focus" xml:space="preserve"><value>Focus</value></data>
   <data name="Open" xml:space="preserve"><value>Open</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="Sample" xml:space="preserve"><value>Sample</value></data>
@@ -100,6 +106,24 @@
 
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="NamingTradition" xml:space="preserve"><value>Naming tradition</value></data>
+  <data name="TraditionNone" xml:space="preserve"><value>Custom (no default)</value></data>
+  <data name="TraditionNoneShort" xml:space="preserve"><value>Custom</value></data>
+  <data name="TraditionPatriarchal" xml:space="preserve"><value>Patriarchal</value></data>
+  <data name="TraditionMatriarchal" xml:space="preserve"><value>Matriarchal</value></data>
+  <data name="SurnameConflictTitle" xml:space="preserve"><value>Choose child's surname</value></data>
+  <data name="SurnameConflictDesc" xml:space="preserve"><value>The parents have different surnames. Which one should the child use?</value></data>
+  <data name="MarriedConflictTitle" xml:space="preserve"><value>Choose married surname</value></data>
+  <data name="MarriedConflictDesc" xml:space="preserve"><value>Multiple partner surnames found. Which one should be used after marriage?</value></data>
+  <data name="BirthConflictTitle" xml:space="preserve"><value>Choose birth surname</value></data>
+  <data name="BirthConflictDesc" xml:space="preserve"><value>The parents have different surnames. Which one should be used?</value></data>
+  <data name="LeaveBlank" xml:space="preserve"><value>Leave blank</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AutoFillSurname" xml:space="preserve"><value>Auto-fill surname</value></data>
+  <data name="MsgSurnameFilled" xml:space="preserve"><value>Updated surname for {0}.</value></data>
+  <data name="MsgNoSurnameSource" xml:space="preserve"><value>No parent or partner surname found to fill from.</value></data>
+  <data name="MsgImpossiblePartner" xml:space="preserve"><value>Impossible: cannot link a direct parent/child as partners.</value></data>
+  <data name="MsgImpossibleCycle" xml:space="preserve"><value>Impossible: that would create a circular family link.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
   <data name="SizeNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="SizeLarge" xml:space="preserve"><value>Large</value></data>
@@ -111,6 +135,10 @@
   <data name="ShowCountry" xml:space="preserve"><value>Country / flag</value></data>
   <data name="ShowPortrait" xml:space="preserve"><value>Portrait</value></data>
   <data name="ShowBio" xml:space="preserve"><value>Bio button</value></data>
+  <data name="ShowMarriedSurname" xml:space="preserve"><value>Use married surname</value></data>
+  <data name="AllowUnrestrictedLinks" xml:space="preserve"><value>Allow incest (unrestricted links)</value></data>
+  <data name="WarningTitle" xml:space="preserve"><value>WARNING</value></data>
+  <data name="UnrestrictedWarning" xml:space="preserve"><value>Removes parent/child partner limits. Family tree lines may overlap or look unusual.</value></data>
 
   <data name="SupportText" xml:space="preserve"><value>Support</value></data>
   <data name="BuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
