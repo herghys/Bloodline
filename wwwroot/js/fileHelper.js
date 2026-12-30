@@ -69,6 +69,66 @@ window.familyTreeInterop = {
             window._bloodlineUndoHandler = null;
         }
     },
+    downloadText: function (filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    },
+    exportSvgAsImage: function (svgString, width, height, mimeType, bgColor, filename) {
+        return new Promise((resolve, reject) => {
+            const scale = 2;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            const ctx = canvas.getContext("2d");
+
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+                if (bgColor) {
+                    ctx.fillStyle = bgColor;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        reject(new Error("Could not render image."));
+                        return;
+                    }
+                    const dlUrl = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = dlUrl;
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(dlUrl);
+                    resolve();
+                }, mimeType, 0.92);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error("Could not render SVG."));
+            };
+            img.src = url;
+        });
+    },
+    openPrintWindow: function (htmlContent) {
+        const win = window.open("", "_blank");
+        if (!win) return false;
+        win.document.open();
+        win.document.write(htmlContent);
+        win.document.close();
+        return true;
+    },
     resizeImage: function (dataUrl, maxSize, quality) {
         return new Promise((resolve, reject) => {
             const img = new Image();

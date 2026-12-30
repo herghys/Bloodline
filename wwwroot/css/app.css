@@ -1666,6 +1666,71 @@ html, body {
     margin-top: 2px;
 }
 
+.fb-export-modal {
+    max-width: 440px;
+}
+
+.fb-export-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fb-export-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+}
+
+.fb-export-item:hover {
+    border-color: var(--sage-dark);
+    background: var(--paper);
+}
+
+.fb-export-badge {
+    width: 46px;
+    height: 40px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+}
+
+.fb-export-badge.is-jpeg { background: #e0f2fe; color: #0369a1; }
+.fb-export-badge.is-png  { background: #f3e8ff; color: #7e22ce; }
+.fb-export-badge.is-svg  { background: #ffedd5; color: #c2410c; }
+.fb-export-badge.is-pdf  { background: #fee2e2; color: #b91c1c; }
+.fb-export-badge.is-csv  { background: #dcfce7; color: #15803d; }
+
+.fb-export-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fb-export-text strong {
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+.fb-export-text small {
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
 /* Toast */
 .fb-toast {
     position: absolute;

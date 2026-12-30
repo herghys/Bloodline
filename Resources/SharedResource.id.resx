@@ -80,6 +80,21 @@
   <data name="MsgRedone" xml:space="preserve"><value>Perubahan diulangi.</value></data>
   <data name="Open" xml:space="preserve"><value>Buka</value></data>
   <data name="Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Export" xml:space="preserve"><value>Ekspor</value></data>
+  <data name="ExportTitle" xml:space="preserve"><value>Ekspor Silsilah</value></data>
+  <data name="ExportSubtitle" xml:space="preserve"><value>Pilih format ekspor yang diinginkan</value></data>
+  <data name="ExportJpegTitle" xml:space="preserve"><value>Gambar JPEG</value></data>
+  <data name="ExportJpegDesc" xml:space="preserve"><value>Format gambar umum yang mudah dibagikan</value></data>
+  <data name="ExportPngTitle" xml:space="preserve"><value>Gambar PNG</value></data>
+  <data name="ExportPngDesc" xml:space="preserve"><value>File gambar dengan latar belakang transparan</value></data>
+  <data name="ExportSvgTitle" xml:space="preserve"><value>Vektor SVG</value></data>
+  <data name="ExportSvgDesc" xml:space="preserve"><value>File vektor yang tetap tajam di ukuran berapa pun</value></data>
+  <data name="ExportPdfTitle" xml:space="preserve"><value>PDF / Cetak</value></data>
+  <data name="ExportPdfDesc" xml:space="preserve"><value>Halaman siap cetak berisi bagan dan daftar anggota</value></data>
+  <data name="ExportCsvTitle" xml:space="preserve"><value>Spreadsheet CSV</value></data>
+  <data name="ExportCsvDesc" xml:space="preserve"><value>Buka di Excel lengkap dengan semua data dan relasi</value></data>
+  <data name="MsgExported" xml:space="preserve"><value>{0} berhasil diekspor.</value></data>
+  <data name="MsgPopupBlocked" xml:space="preserve"><value>Popup diblokir. Izinkan popup untuk membuka tampilan PDF/cetak.</value></data>
   <data name="Sample" xml:space="preserve"><value>Contoh</value></data>
   <data name="Clear" xml:space="preserve"><value>Kosongkan</value></data>
 
