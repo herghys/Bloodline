@@ -1,0 +1,1477 @@
+﻿@page "/"
+@using System.Globalization
+@using System.Text
+@using FamilyBuilder.Models
+@using FamilyBuilder.Services
+@inject FamilyTreeService TreeService
+@inject TreeLayoutService LayoutService
+@inject LocalizationService L
+@inject IJSRuntime JS
+
+<PageTitle>@(ShowStartScreen ? "Bloodline" : $"{Tree.Title} - Bloodline")</PageTitle>
+
+<div class="fb-app" data-theme="@CurrentTheme" data-fontsize="@Tree.Settings.FontSize">
+    @if (ShowStartScreen)
+    {
+        <div class="fb-start">
+            <div class="fb-start-top">
+                <div class="fb-lang-switch" role="group" aria-label="Style">
+                    <button class="fb-lang-btn @(CurrentTheme == "royal" ? "is-active" : "")" @onclick='() => SetThemeAsync("royal")'>Royal</button>
+                    <button class="fb-lang-btn @(CurrentTheme == "modern" ? "is-active" : "")" @onclick='() => SetThemeAsync("modern")'>Modern</button>
+                </div>
+                <div class="fb-lang-switch" role="group" aria-label="Language">
+                    <button class="fb-lang-btn @(CurrentLang == "en" ? "is-active" : "")" @onclick='() => SetLanguageAsync("en")'>EN</button>
+                    <button class="fb-lang-btn @(CurrentLang == "id" ? "is-active" : "")" @onclick='() => SetLanguageAsync("id")'>ID</button>
+                </div>
+            </div>
+
+            <div class="fb-start-card">
+                <div class="fb-start-brand" aria-label="Bloodline">
+                    <img class="fb-start-logo" src="favicon.svg?v=6" alt="B" />
+                    <h1 class="fb-start-title">loodline</h1>
+                </div>
+                <p class="fb-start-sub">@L["StartSubtitle"]</p>
+
+                <label class="fb-field">
+                    <span>@L["BloodlineName"]</span>
+                    <input @bind="NewBloodlineName"
+                           @bind:event="oninput"
+                           @onkeydown="OnStartKeyDown"
+                           placeholder="@L["BloodlineNamePlaceholder"]" />
+                </label>
+
+                <button class="fb-btn fb-btn-sage fb-btn-block" @onclick="StartNewBloodlineAsync">
+                    @L["StartBloodline"]
+                </button>
+
+                <div class="fb-start-or"><span>@L["OrText"]</span></div>
+
+                <div class="fb-start-secondary">
+                    @if (CachedTree is not null)
+                    {
+                        <button class="fb-btn fb-btn-block" @onclick="ResumeCachedTree">
+                            @L["ContinueSaved", CachedTree.Title]
+                        </button>
+                    }
+
+                    <label class="fb-btn fb-btn-block fb-file-btn fb-center-btn">
+                        @L["OpenFile"]
+                        <InputFile OnChange="LoadJsonFromStartAsync" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
+                    </label>
+
+                    <button class="fb-link-btn fb-start-sample" @onclick="LoadSampleFromStartAsync">
+                        @L["LoadSampleFamily"]
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+    <header class="fb-topbar">
+        <div class="fb-topbar-left">
+            <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
+                <img class="fb-brand-logo" src="favicon.svg?v=6" alt="Bloodline" />
+            </button>
+            <input class="fb-title-input"
+                   @bind="Tree.Title"
+                   @bind:event="oninput"
+                   @bind:after="OnTreeChangedAsync"
+                   aria-label="Family tree title"
+                   placeholder="@L["TitlePlaceholder"]" />
+        </div>
+
+        <div class="fb-topbar-right">
+            <span class="fb-member-count">@Tree.People.Count @(Tree.People.Count == 1 ? L["MemberSingular"] : L["MemberPlural"])</span>
+            <div class="fb-lang-switch" role="group" aria-label="Style">
+                <button class="fb-lang-btn @(CurrentTheme == "royal" ? "is-active" : "")" @onclick='() => SetThemeAsync("royal")'>Royal</button>
+                <button class="fb-lang-btn @(CurrentTheme == "modern" ? "is-active" : "")" @onclick='() => SetThemeAsync("modern")'>Modern</button>
+            </div>
+            <div class="fb-lang-switch" role="group" aria-label="Language">
+                <button class="fb-lang-btn @(CurrentLang == "en" ? "is-active" : "")" @onclick='() => SetLanguageAsync("en")'>EN</button>
+                <button class="fb-lang-btn @(CurrentLang == "id" ? "is-active" : "")" @onclick='() => SetLanguageAsync("id")'>ID</button>
+            </div>
+            <button class="fb-top-btn fb-top-btn-ghost" @onclick="GoToStartScreenAsync">@L["StartNew"]</button>
+            <button class="fb-top-btn" @onclick="SwitchToNewMode">@L["AddNewMember"]</button>
+        </div>
+    </header>
+
+    <div class="fb-body">
+        <aside class="fb-sidebar">
+            <div class="fb-panel-head">
+                <span class="fb-panel-title">
+                    @(SelectedPerson is null ? L["NewMember"] : SelectedPerson.FullName)
+                </span>
+                @if (SelectedPerson is not null)
+                {
+                    <button class="fb-panel-link" @onclick="SwitchToNewMode">@L["AddNewMember"]</button>
+                }
+            </div>
+
+            <div class="fb-sidebar-scroll">
+                @if (SelectedPerson is null)
+                {
+                    <section class="fb-form-section">
+                        <div class="fb-identity-row">
+                            <div class="fb-arch-preview">
+                                @if (!string.IsNullOrEmpty(Draft.PhotoDataUrl))
+                                {
+                                    <img src="@Draft.PhotoDataUrl" alt="Portrait preview" />
+                                }
+                                else
+                                {
+                                    <span>@Draft.Initials</span>
+                                }
+                            </div>
+                            <div class="fb-identity-actions">
+                                <label class="fb-btn fb-btn-sm fb-file-btn">
+                                    @(string.IsNullOrEmpty(Draft.PhotoDataUrl) ? L["UploadPortrait"] : L["ChangePortrait"])
+                                    <InputFile OnChange="OnDraftPhotoSelectedAsync" accept="image/*" style="display:none" />
+                                </label>
+                                @if (!string.IsNullOrEmpty(Draft.PhotoDataUrl))
+                                {
+                                    <button class="fb-link-btn" @onclick="() => Draft.PhotoDataUrl = null">@L["Remove"]</button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="fb-grid-2">
+                            <label class="fb-field">
+                                <span>@L["FirstName"]</span>
+                                <input @bind="Draft.FirstName" @bind:event="oninput" placeholder="@L["FirstNamePlaceholder"]" />
+                            </label>
+                            <label class="fb-field">
+                                <span>@L["Surname"]</span>
+                                <input @bind="Draft.LastName" @bind:event="oninput" placeholder="@L["SurnamePlaceholder"]" />
+                            </label>
+                        </div>
+
+                        <div class="fb-field">
+                            <span>@L["Gender"]</span>
+                            <div class="fb-seg">
+                                <button type="button" class="@(Draft.Gender == Gender.Male ? "is-active" : "")" @onclick="() => Draft.Gender = Gender.Male">@L["Male"]</button>
+                                <button type="button" class="@(Draft.Gender == Gender.Female ? "is-active" : "")" @onclick="() => Draft.Gender = Gender.Female">@L["Female"]</button>
+                                <button type="button" class="@(Draft.Gender == Gender.M1A1 ? "is-active" : "")" @onclick="() => Draft.Gender = Gender.M1A1">@L["M1A1"]</button>
+                                <button type="button" class="@(Draft.Gender == Gender.AttackHelicopter ? "is-active" : "")" @onclick="() => Draft.Gender = Gender.AttackHelicopter">@L["AttackHelicopter"]</button>
+                            </div>
+                        </div>
+
+                        <div class="fb-grid-2">
+                            <label class="fb-field">
+                                <span>@L["Born"]</span>
+                                <input @bind="Draft.BirthDate" placeholder="@L["BornPlaceholder"]" />
+                            </label>
+                            <label class="fb-field">
+                                <span>@L["Passed"]</span>
+                                <input @bind="Draft.DeathDate" placeholder="@L["Optional"]" />
+                            </label>
+                        </div>
+
+                        <label class="fb-field">
+                            <span>@L["Profession"]</span>
+                            <input @bind="Draft.Profession" placeholder="@L["ProfessionPlaceholder"]" />
+                        </label>
+                    </section>
+
+                    <section class="fb-form-section">
+                        <div class="fb-sec-label">@L["CountryOrRealm"]</div>
+                        <div class="fb-country-wrap">
+                            <input class="fb-input"
+                                   value="@Draft.Country"
+                                   @oninput="OnDraftCountryInput"
+                                   @onfocus="() => ShowDraftCountryMenu = true"
+                                   @onblur="CloseDraftCountryMenuAsync"
+                                   placeholder="@L["CountryPlaceholder"]" />
+                            @if (ShowDraftCountryMenu)
+                            {
+                                var matches = FilterCountries(Draft.Country);
+                                @if (matches.Count > 0)
+                                {
+                                    <div class="fb-country-menu">
+                                        @foreach (var c in matches)
+                                        {
+                                            <button type="button"
+                                                    class="fb-country-option"
+                                                    @onmousedown="() => SelectDraftCountry(c)"
+                                                    @onmousedown:preventDefault="true">
+                                                <img src="@c.FlagUrl" alt="" loading="lazy" />
+                                                <span>@c.Name</span>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div class="fb-flag-inline">
+                            <div class="fb-flag-box">
+                                @if (!string.IsNullOrEmpty(Draft.ResolvedFlagUrl))
+                                {
+                                    <img src="@Draft.ResolvedFlagUrl" alt="Flag preview" />
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                            <label class="fb-btn fb-btn-sm fb-file-btn">
+                                @(string.IsNullOrEmpty(Draft.FlagDataUrl) ? L["UploadCustomFlag"] : L["ChangeFlag"])
+                                <InputFile OnChange="OnDraftFlagSelectedAsync" accept="image/*" style="display:none" />
+                            </label>
+                            @if (!string.IsNullOrEmpty(Draft.FlagDataUrl))
+                            {
+                                <button class="fb-link-btn" @onclick="() => Draft.FlagDataUrl = null">@L["Remove"]</button>
+                            }
+                        </div>
+                    </section>
+
+                    @if (Tree.People.Count > 0)
+                    {
+                        <section class="fb-form-section">
+                            <div class="fb-grid-2">
+                                <label class="fb-field">
+                                    <span>@L["ParentOptional"]</span>
+                                    <select @bind="DraftParentId">
+                                        <option value="">@L["None"]</option>
+                                        @foreach (var candidate in Tree.People.OrderBy(p => p.FullName))
+                                        {
+                                            <option value="@candidate.Id">@candidate.FullName</option>
+                                        }
+                                    </select>
+                                </label>
+
+                                <label class="fb-field">
+                                    <span>@L["PartnerOptional"]</span>
+                                    <select @bind="DraftSpouseId">
+                                        <option value="">@L["None"]</option>
+                                        @foreach (var candidate in Tree.People.OrderBy(p => p.FullName))
+                                        {
+                                            <option value="@candidate.Id">@candidate.FullName</option>
+                                        }
+                                    </select>
+                                </label>
+                            </div>
+                        </section>
+                    }
+
+                    <section class="fb-form-section">
+                        <label class="fb-field">
+                            <span>@L["ShortBiography"]</span>
+                            <textarea rows="3" @bind="Draft.Notes" placeholder="@L["BioPlaceholder"]"></textarea>
+                        </label>
+                    </section>
+
+                    <button class="fb-btn fb-btn-sage fb-btn-block" @onclick="AddMemberFromDraftAsync">
+                        @L["AddToTree"]
+                    </button>
+                }
+                else
+                {
+                    <section class="fb-form-section">
+                        <div class="fb-identity-row">
+                            <div class="fb-arch-preview">
+                                @if (!string.IsNullOrEmpty(SelectedPerson.PhotoDataUrl))
+                                {
+                                    <img src="@SelectedPerson.PhotoDataUrl" alt="@SelectedPerson.FullName" />
+                                }
+                                else
+                                {
+                                    <span>@SelectedPerson.Initials</span>
+                                }
+                            </div>
+                            <div class="fb-identity-actions">
+                                <label class="fb-btn fb-btn-sm fb-file-btn">
+                                    @(string.IsNullOrEmpty(SelectedPerson.PhotoDataUrl) ? L["UploadPortrait"] : L["ChangePortrait"])
+                                    <InputFile OnChange="OnSelectedPhotoSelectedAsync" accept="image/*" style="display:none" />
+                                </label>
+                                @if (!string.IsNullOrEmpty(SelectedPerson.PhotoDataUrl))
+                                {
+                                    <button class="fb-link-btn" @onclick="RemoveSelectedPhotoAsync">@L["Remove"]</button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="fb-grid-2">
+                            <label class="fb-field">
+                                <span>@L["FirstName"]</span>
+                                <input @bind="SelectedPerson.FirstName" @bind:event="oninput" @bind:after="OnTreeChangedAsync" />
+                            </label>
+                            <label class="fb-field">
+                                <span>@L["Surname"]</span>
+                                <input @bind="SelectedPerson.LastName" @bind:event="oninput" @bind:after="OnTreeChangedAsync" />
+                            </label>
+                        </div>
+
+                        <div class="fb-field">
+                            <span>@L["Gender"]</span>
+                            <div class="fb-seg">
+                                <button type="button" class="@(SelectedPerson.Gender == Gender.Male ? "is-active" : "")" @onclick="() => SetSelectedGenderAsync(Gender.Male)">@L["Male"]</button>
+                                <button type="button" class="@(SelectedPerson.Gender == Gender.Female ? "is-active" : "")" @onclick="() => SetSelectedGenderAsync(Gender.Female)">@L["Female"]</button>
+                                <button type="button" class="@(SelectedPerson.Gender == Gender.M1A1 ? "is-active" : "")" @onclick="() => SetSelectedGenderAsync(Gender.M1A1)">@L["M1A1"]</button>
+                                <button type="button" class="@(SelectedPerson.Gender == Gender.AttackHelicopter ? "is-active" : "")" @onclick="() => SetSelectedGenderAsync(Gender.AttackHelicopter)">@L["AttackHelicopter"]</button>
+                            </div>
+                        </div>
+
+                        <div class="fb-grid-2">
+                            <label class="fb-field">
+                                <span>@L["Born"]</span>
+                                <input @bind="SelectedPerson.BirthDate" @bind:event="oninput" @bind:after="OnTreeChangedAsync" placeholder="@L["BornPlaceholder"]" />
+                            </label>
+                            <label class="fb-field">
+                                <span>@L["Passed"]</span>
+                                <input @bind="SelectedPerson.DeathDate" @bind:event="oninput" @bind:after="OnTreeChangedAsync" placeholder="@L["Optional"]" />
+                            </label>
+                        </div>
+
+                        <label class="fb-field">
+                            <span>@L["Profession"]</span>
+                            <input @bind="SelectedPerson.Profession" @bind:event="oninput" @bind:after="OnTreeChangedAsync" placeholder="@L["ProfessionPlaceholder"]" />
+                        </label>
+                    </section>
+
+                    <section class="fb-form-section">
+                        <div class="fb-sec-label">@L["CountryOrRealm"]</div>
+                        <div class="fb-country-wrap">
+                            <input class="fb-input"
+                                   value="@SelectedPerson.Country"
+                                   @oninput="OnSelectedCountryInputAsync"
+                                   @onfocus="() => ShowSelectedCountryMenu = true"
+                                   @onblur="CloseSelectedCountryMenuAsync"
+                                   placeholder="@L["CountryPlaceholder"]" />
+                            @if (ShowSelectedCountryMenu)
+                            {
+                                var matches = FilterCountries(SelectedPerson.Country);
+                                @if (matches.Count > 0)
+                                {
+                                    <div class="fb-country-menu">
+                                        @foreach (var c in matches)
+                                        {
+                                            <button type="button"
+                                                    class="fb-country-option"
+                                                    @onmousedown="() => SelectSelectedCountryAsync(c)"
+                                                    @onmousedown:preventDefault="true">
+                                                <img src="@c.FlagUrl" alt="" loading="lazy" />
+                                                <span>@c.Name</span>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div class="fb-flag-inline">
+                            <div class="fb-flag-box">
+                                @if (!string.IsNullOrEmpty(SelectedPerson.ResolvedFlagUrl))
+                                {
+                                    <img src="@SelectedPerson.ResolvedFlagUrl" alt="Flag" />
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                            <label class="fb-btn fb-btn-sm fb-file-btn">
+                                @(string.IsNullOrEmpty(SelectedPerson.FlagDataUrl) ? L["UploadCustomFlag"] : L["ChangeFlag"])
+                                <InputFile OnChange="OnSelectedFlagSelectedAsync" accept="image/*" style="display:none" />
+                            </label>
+                            @if (!string.IsNullOrEmpty(SelectedPerson.FlagDataUrl))
+                            {
+                                <button class="fb-link-btn" @onclick="RemoveSelectedFlagAsync">@L["Remove"]</button>
+                            }
+                        </div>
+                    </section>
+
+                    <section class="fb-form-section">
+                        <div class="fb-field">
+                            <span>@L["Partner"] (@SelectedPerson.Partners.Count)</span>
+                            @if (SelectedPerson.Partners.Count > 0)
+                            {
+                                <div class="fb-partner-list">
+                                    @foreach (var link in SelectedPerson.Partners.ToList())
+                                    {
+                                        var partner = Tree.People.FirstOrDefault(p => p.Id == link.PartnerId);
+                                        if (partner is not null)
+                                        {
+                                            <div class="fb-partner-row">
+                                                <span class="fb-partner-name" title="@partner.FullName">@partner.FullName</span>
+                                                <select value="@link.Status" @onchange="(e) => OnPartnerStatusChangedAsync(link.PartnerId, e)">
+                                                    <option value="@RelationshipStatus.Married">@L["StatusMarried"]</option>
+                                                    <option value="@RelationshipStatus.Partner">@L["StatusPartner"]</option>
+                                                    <option value="@RelationshipStatus.Divorced">@L["StatusDivorced"]</option>
+                                                    <option value="@RelationshipStatus.Widowed">@L["StatusWidowed"]</option>
+                                                </select>
+                                                <button type="button" class="fb-partner-del" @onclick="() => RemovePartnerAsync(link.PartnerId)" title="@L["Remove"]">×</button>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                            <select value="" @onchange="OnAddExistingPartnerAsync">
+                                <option value="">+ @L["PartnerOptional"]</option>
+                                @foreach (var candidate in Tree.People
+                                    .Where(p => p.Id != SelectedPerson.Id && SelectedPerson.Partners.All(x => x.PartnerId != p.Id))
+                                    .OrderBy(p => p.FullName))
+                                {
+                                    <option value="@candidate.Id">@candidate.FullName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="fb-field">
+                            <span>@L["ParentsCount", SelectedPerson.ParentIds.Count]</span>
+                            @if (SelectedPerson.ParentIds.Count > 0)
+                            {
+                                <div class="fb-tags">
+                                    @foreach (var pid in SelectedPerson.ParentIds.ToList())
+                                    {
+                                        var parent = Tree.People.FirstOrDefault(p => p.Id == pid);
+                                        if (parent is not null)
+                                        {
+                                            <span class="fb-tag">
+                                                @parent.FullName
+                                                <button type="button" @onclick="() => RemoveParentAsync(pid)" aria-label="Remove parent">×</button>
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                            }
+                            @if (SelectedPerson.ParentIds.Count < 2)
+                            {
+                                <select value="" @onchange="OnAddParentSelectedAsync">
+                                    <option value="">@L["LinkExistingParent"]</option>
+                                    @foreach (var candidate in Tree.People
+                                        .Where(p => p.Id != SelectedPerson.Id && !SelectedPerson.ParentIds.Contains(p.Id))
+                                        .OrderBy(p => p.FullName))
+                                    {
+                                        <option value="@candidate.Id">@candidate.FullName</option>
+                                    }
+                                </select>
+                            }
+                        </div>
+
+                        <div class="fb-rel-grid">
+                            <button class="fb-btn fb-btn-sm" disabled="@(SelectedPerson.ParentIds.Count >= 2)" @onclick="() => QuickAddParent(SelectedPerson)">@L["AddParent"]</button>
+                            <button class="fb-btn fb-btn-sm" @onclick="() => QuickAddSibling(SelectedPerson)">@L["AddSibling"]</button>
+                            <button class="fb-btn fb-btn-sm" @onclick="() => QuickAddSpouse(SelectedPerson)">@L["AddPartner"]</button>
+                            <button class="fb-btn fb-btn-sm" @onclick="() => QuickAddChild(SelectedPerson)">@L["AddChild"]</button>
+                        </div>
+                    </section>
+
+                    <section class="fb-form-section">
+                        <label class="fb-field">
+                            <span>@L["ShortBiography"]</span>
+                            <textarea rows="3" @bind="SelectedPerson.Notes" @bind:event="oninput" @bind:after="OnTreeChangedAsync" placeholder="@L["BioPlaceholder"]"></textarea>
+                        </label>
+                    </section>
+
+                    <button class="fb-btn fb-btn-danger fb-btn-block" @onclick="DeleteSelectedAsync">
+                        @L["DeletePerson"]
+                    </button>
+                }
+            </div>
+        </aside>
+
+        <main class="fb-canvas"
+              @onpointerdown="StartPan"
+              @onpointermove="OnCanvasPointerMove"
+              @onpointerup="OnCanvasPointerUpAsync"
+              @onpointerleave="OnCanvasPointerUpAsync"
+              @onwheel="OnWheel"
+              @onclick="CloseContextMenu">
+
+            @if (ShowSettingsPopover)
+            {
+                <div class="fb-settings-popover" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+                    <label class="fb-setting-select">
+                        <span>@L["FontSize"]</span>
+                        <select @bind="Tree.Settings.FontSize" @bind:after="OnTreeChangedAsync">
+                            <option value="small">@L["SizeSmall"]</option>
+                            <option value="normal">@L["SizeNormal"]</option>
+                            <option value="large">@L["SizeLarge"]</option>
+                        </select>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowBirthDate" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowBirthDate"]</span>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowDeathDate" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowDeathDate"]</span>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowProfession" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowProfession"]</span>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowCountry" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowCountry"]</span>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowPortrait" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowPortrait"]</span>
+                    </label>
+                    <label class="fb-setting-check">
+                        <input type="checkbox" @bind="Tree.Settings.ShowBioToggle" @bind:after="OnTreeChangedAsync" />
+                        <span>@L["ShowBio"]</span>
+                    </label>
+                </div>
+            }
+
+            <div class="fb-canvas-dock" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+                <button class="fb-tool-btn" @onclick="ZoomOut" title="Zoom out">−</button>
+                <span class="fb-zoom-text">@($"{(int)Math.Round(Zoom * 100)}%")</span>
+                <button class="fb-tool-btn" @onclick="ZoomIn" title="Zoom in">+</button>
+                <span class="fb-tool-sep"></span>
+                <button class="fb-tool-btn @(ShowSettingsPopover ? "is-active" : "")" @onclick="() => ShowSettingsPopover = !ShowSettingsPopover">@L["Settings"]</button>
+                <button class="fb-tool-btn" @onclick="ResetView">@L["Reset"]</button>
+                <span class="fb-tool-sep"></span>
+                <label class="fb-tool-btn fb-file-btn">
+                    @L["Open"]
+                    <InputFile OnChange="LoadJsonAsync" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
+                </label>
+                <button class="fb-tool-btn" @onclick="SaveJsonAsync" disabled="@(Tree.People.Count == 0)">@L["Save"]</button>
+                <span class="fb-tool-sep"></span>
+                <button class="fb-tool-btn" @onclick="LoadSample">@L["Sample"]</button>
+                <button class="fb-tool-btn" @onclick="ResetTree">@L["Clear"]</button>
+            </div>
+
+            @if (Tree.People.Count == 0)
+            {
+                <div class="fb-empty">
+                    <h2>@L["EmptyTitle"]</h2>
+                    <p>@L["EmptyDesc"]</p>
+                    <button class="fb-btn" @onclick="LoadSample">@L["LoadSampleFamily"]</button>
+                </div>
+            }
+            else
+            {
+                <div class="fb-stage"
+                     style="@($"width:{Fmt(Layout.Width)}px;height:{Fmt(Layout.Height)}px;transform:translate({Fmt(PanX)}px,{Fmt(PanY)}px) scale({Fmt(Zoom)});")">
+
+                    <svg class="fb-lines"
+                         width="@Fmt(Layout.Width)"
+                         height="@Fmt(Layout.Height)"
+                         viewBox="@($"0 0 {Fmt(Layout.Width)} {Fmt(Layout.Height)}")">
+                        @foreach (var line in Layout.Lines)
+                        {
+                            var lineClass = line.Kind switch
+                            {
+                                "spouse-divorced" => "fb-line-divorced",
+                                "spouse-widowed" => "fb-line-widowed",
+                                "spouse" => "fb-line-spouse",
+                                _ => "fb-line-parent"
+                            };
+                            <line x1="@Fmt(line.X1)"
+                                  y1="@Fmt(line.Y1)"
+                                  x2="@Fmt(line.X2)"
+                                  y2="@Fmt(line.Y2)"
+                                  class="@lineClass" />
+                            @if (line.Kind == "spouse-divorced")
+                            {
+                                var mx = (line.X1 + line.X2) / 2.0;
+                                var my = (line.Y1 + line.Y2) / 2.0;
+                                <line x1="@Fmt(mx - 5)" y1="@Fmt(my + 7)" x2="@Fmt(mx - 1)" y2="@Fmt(my - 7)" class="fb-line-divorce-mark" />
+                                <line x1="@Fmt(mx + 1)" y1="@Fmt(my + 7)" x2="@Fmt(mx + 5)" y2="@Fmt(my - 7)" class="fb-line-divorce-mark" />
+                            }
+                        }
+                    </svg>
+
+                    @foreach (var node in Layout.Nodes)
+                    {
+                        var person = node.Person;
+                        var isSelected = SelectedId == person.Id;
+                        var hasBio = !string.IsNullOrWhiteSpace(person.Notes);
+                        var isBioExpanded = hasBio && ExpandedBioIds.Contains(person.Id);
+
+                        <div class="fb-card @(isSelected ? "is-selected" : "") @(isBioExpanded ? "is-expanded" : "")"
+                             style="@($"left:{Fmt(node.X)}px;top:{Fmt(node.Y)}px;width:{Fmt(Layout.CardWidth)}px;min-height:{Fmt(Layout.CardHeight)}px;")"
+                             @onclick="() => { CloseContextMenu(); SelectPerson(person.Id); }"
+                             @onclick:stopPropagation="true"
+                             @oncontextmenu="(e) => OpenContextMenu(e, person.Id)"
+                             @oncontextmenu:preventDefault="true"
+                             @oncontextmenu:stopPropagation="true"
+                             @onpointerdown:stopPropagation="true">
+
+                            <div class="fb-card-main">
+                                @if (Tree.Settings.ShowPortrait)
+                                {
+                                    <div class="fb-portrait-thumb">
+                                        @if (!string.IsNullOrEmpty(person.PhotoDataUrl))
+                                        {
+                                            <img src="@person.PhotoDataUrl" alt="@person.FullName" draggable="false" />
+                                        }
+                                        else
+                                        {
+                                            <span>@person.Initials</span>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="fb-card-info">
+                                    <div class="fb-card-name" title="@person.FullName">@person.FullName</div>
+                                    @if (Tree.Settings.ShowProfession && !string.IsNullOrWhiteSpace(person.Profession))
+                                    {
+                                        <div class="fb-card-prof" title="@person.Profession">@person.Profession</div>
+                                    }
+                                    @{
+                                        var datesText = person.GetDatesText(Tree.Settings.ShowBirthDate, Tree.Settings.ShowDeathDate);
+                                    }
+                                    @if (!string.IsNullOrEmpty(datesText))
+                                    {
+                                        <div class="fb-card-years">@datesText</div>
+                                    }
+                                    @if (Tree.Settings.ShowCountry && (!string.IsNullOrWhiteSpace(person.Country) || !string.IsNullOrEmpty(person.ResolvedFlagUrl)))
+                                    {
+                                        <div class="fb-card-realm" title="@person.Country">
+                                            @if (!string.IsNullOrEmpty(person.ResolvedFlagUrl))
+                                            {
+                                                <img class="fb-card-flag" src="@person.ResolvedFlagUrl" alt="" draggable="false" />
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(person.Country))
+                                            {
+                                                <span>@person.Country</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (hasBio && Tree.Settings.ShowBioToggle)
+                                {
+                                    <button type="button"
+                                            class="fb-bio-toggle @(isBioExpanded ? "is-open" : "")"
+                                            title="@L["ShortBiography"]"
+                                            aria-label="@L["ShortBiography"]"
+                                            aria-expanded="@isBioExpanded"
+                                            @onclick="() => ToggleBio(person.Id)"
+                                            @onclick:stopPropagation="true">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="4 6 8 10 12 6"></polyline>
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+
+                            @if (isBioExpanded)
+                            {
+                                <div class="fb-card-bio-drawer" @onclick:stopPropagation="true">
+                                    @person.Notes
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (ContextTarget is not null)
+            {
+                <div class="fb-ctx-menu"
+                     style="@($"left:{Fmt(ContextX)}px;top:{Fmt(ContextY)}px;")"
+                     @onclick:stopPropagation="true"
+                     @onpointerdown:stopPropagation="true"
+                     @oncontextmenu:preventDefault="true">
+
+                    @if (SelectedPerson is not null && SelectedPerson.Id != ContextTarget.Id)
+                    {
+                        <div class="fb-ctx-head">@SelectedPerson.FullName → @ContextTarget.FullName</div>
+                        <button class="fb-ctx-item"
+                                disabled="@(SelectedPerson.Partners.Any(x => x.PartnerId == ContextTarget.Id))"
+                                @onclick="() => LinkSelectedAsPartnerAsync(ContextTarget)">
+                            @L["AddAsPartner"]
+                        </button>
+                        <button class="fb-ctx-item"
+                                disabled="@(ContextTarget.ParentIds.Count >= 2 || ContextTarget.ParentIds.Contains(SelectedPerson.Id))"
+                                @onclick="() => LinkSelectedAsParentAsync(ContextTarget)">
+                            @L["AddAsParent"]
+                        </button>
+                        <button class="fb-ctx-item"
+                                disabled="@(SelectedPerson.ParentIds.Count >= 2 || SelectedPerson.ParentIds.Contains(ContextTarget.Id))"
+                                @onclick="() => LinkSelectedAsChildAsync(ContextTarget)">
+                            @L["AddAsChild"]
+                        </button>
+                        <button class="fb-ctx-item"
+                                @onclick="() => LinkSelectedAsSiblingAsync(ContextTarget)">
+                            @L["AddAsSibling"]
+                        </button>
+                        <div class="fb-ctx-sep"></div>
+                    }
+                    else
+                    {
+                        <div class="fb-ctx-head">@ContextTarget.FullName</div>
+                    }
+
+                    <button class="fb-ctx-item" @onclick="() => { SelectPerson(ContextTarget.Id); CloseContextMenu(); }">
+                        @L["SelectMember"]
+                    </button>
+                    <button class="fb-ctx-item" disabled="@(ContextTarget.ParentIds.Count >= 2)" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddParent(t); }">
+                        @L["AddParent"]
+                    </button>
+                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSibling(t); }">
+                        @L["AddSibling"]
+                    </button>
+                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSpouse(t); }">
+                        @L["AddPartner"]
+                    </button>
+                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddChild(t); }">
+                        @L["AddChild"]
+                    </button>
+                    <div class="fb-ctx-sep"></div>
+                    <button class="fb-ctx-item is-danger" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await DeletePersonByIdAsync(t.Id); }">
+                        @L["DeletePerson"]
+                    </button>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(StatusMessage))
+            {
+                <div class="fb-toast @(StatusIsError ? "is-error" : "")" role="status">
+                    <span>@StatusMessage</span>
+                    <button @onclick="() => StatusMessage = null" aria-label="Dismiss">×</button>
+                </div>
+            }
+        </main>
+    </div>
+    }
+</div>
+
+<datalist id="realm-suggestions">
+    @foreach (var realm in ExistingRealms)
+    {
+        <option value="@realm"></option>
+    }
+    @foreach (var country in WorldCountries.All)
+    {
+        <option value="@country.Name"></option>
+    }
+</datalist>
+
+@code {
+    private const string LocalStorageKey = "family_builder_autosave_v1";
+    private const string SessionStorageKey = "family_builder_session_v1";
+    private const string LangStorageKey = "family_builder_lang";
+    private const string ThemeStorageKey = "family_builder_theme";
+
+    private record SessionState(bool InTree, string? SelectedId, double Zoom, double PanX, double PanY);
+
+    private FamilyTreeData Tree { get; set; } = new();
+    private FamilyTreeData? CachedTree { get; set; }
+    private TreeLayoutResult Layout { get; set; } = new();
+    private bool ShowStartScreen { get; set; } = true;
+    private string NewBloodlineName { get; set; } = string.Empty;
+    private string? SelectedId { get; set; }
+    private HashSet<string> ExpandedBioIds { get; } = new();
+    private string CurrentLang => L.CurrentLang;
+    private string CurrentTheme { get; set; } = "royal";
+
+    private PersonNode Draft { get; set; } = NewDraft();
+    private string DraftParentId { get; set; } = string.Empty;
+    private string DraftSpouseId { get; set; } = string.Empty;
+
+    private double Zoom { get; set; } = 0.95;
+    private double PanX { get; set; } = 32;
+    private double PanY { get; set; } = 36;
+    private bool IsPanning { get; set; }
+    private double LastPointerX { get; set; }
+    private double LastPointerY { get; set; }
+
+    private string? StatusMessage { get; set; }
+    private bool StatusIsError { get; set; }
+
+    private bool ShowDraftCountryMenu { get; set; }
+    private bool ShowSelectedCountryMenu { get; set; }
+    private bool ShowSettingsPopover { get; set; }
+
+    private string? ContextTargetId { get; set; }
+    private double ContextX { get; set; }
+    private double ContextY { get; set; }
+
+    private PersonNode? ContextTarget =>
+        string.IsNullOrEmpty(ContextTargetId) ? null : Tree.People.FirstOrDefault(p => p.Id == ContextTargetId);
+
+    private PersonNode? SelectedPerson =>
+        string.IsNullOrEmpty(SelectedId) ? null : Tree.People.FirstOrDefault(p => p.Id == SelectedId);
+
+    private IEnumerable<string> ExistingRealms =>
+        Tree.People
+            .Select(p => p.Country.Trim())
+            .Where(c => !string.IsNullOrEmpty(c) && WorldCountries.FindByName(c) is null)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var savedTheme = await JS.InvokeAsync<string?>("familyTreeInterop.loadLocal", ThemeStorageKey);
+            if (savedTheme is "royal" or "modern")
+            {
+                CurrentTheme = savedTheme;
+            }
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            var saved = await JS.InvokeAsync<string?>("familyTreeInterop.loadLocal", LocalStorageKey);
+            if (!string.IsNullOrWhiteSpace(saved))
+            {
+                CachedTree = TreeService.Deserialize(saved);
+                if (CachedTree.Theme is "royal" or "modern")
+                {
+                    CurrentTheme = CachedTree.Theme;
+                }
+            }
+
+            var sessionJson = await JS.InvokeAsync<string?>("familyTreeInterop.loadLocal", SessionStorageKey);
+            if (!string.IsNullOrWhiteSpace(sessionJson) && CachedTree is not null)
+            {
+                var session = System.Text.Json.JsonSerializer.Deserialize<SessionState>(sessionJson);
+                if (session is not null && session.InTree)
+                {
+                    Tree = CachedTree;
+                    SelectedId = session.SelectedId is not null && Tree.People.Any(p => p.Id == session.SelectedId)
+                        ? session.SelectedId
+                        : null;
+                    Zoom = Math.Clamp(session.Zoom, 0.4, 2.0);
+                    PanX = session.PanX;
+                    PanY = session.PanY;
+                    RecomputeLayout();
+                    ShowStartScreen = false;
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // Ignore unreadable localStorage cache on startup.
+        }
+
+        ShowStartScreen = true;
+    }
+
+    private async Task SaveSessionAsync()
+    {
+        try
+        {
+            var state = new SessionState(!ShowStartScreen, SelectedId, Zoom, PanX, PanY);
+            var json = System.Text.Json.JsonSerializer.Serialize(state);
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", SessionStorageKey, json);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task GoToStartScreenAsync()
+    {
+        CachedTree = Tree;
+        ShowStartScreen = true;
+        await SaveSessionAsync();
+    }
+
+    private void OnStartKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            _ = StartNewBloodlineAsync();
+        }
+    }
+
+    private async Task StartNewBloodlineAsync()
+    {
+        var name = string.IsNullOrWhiteSpace(NewBloodlineName)
+            ? L["BloodlineNamePlaceholder"].Replace("e.g. ", "").Replace("mis. ", "")
+            : NewBloodlineName.Trim();
+
+        Tree = TreeService.CreateEmpty();
+        Tree.Title = name;
+        Tree.Theme = CurrentTheme;
+        SelectedId = null;
+        ExpandedBioIds.Clear();
+        ResetView();
+        ShowStartScreen = false;
+        await OnTreeChangedAsync();
+        await SaveSessionAsync();
+    }
+
+    private async Task ResumeCachedTree()
+    {
+        if (CachedTree is null) return;
+        Tree = CachedTree;
+        if (Tree.Theme is "royal" or "modern")
+        {
+            CurrentTheme = Tree.Theme;
+        }
+        SelectedId = null;
+        ExpandedBioIds.Clear();
+        ResetView();
+        RecomputeLayout();
+        ShowStartScreen = false;
+        await SaveSessionAsync();
+    }
+
+    private async Task LoadJsonFromStartAsync(InputFileChangeEventArgs e)
+    {
+        await LoadJsonAsync(e);
+        if (Tree.People.Count > 0 || !string.IsNullOrWhiteSpace(Tree.Title))
+        {
+            ShowStartScreen = false;
+            await SaveSessionAsync();
+        }
+    }
+
+    private async Task LoadSampleFromStartAsync()
+    {
+        Tree = TreeService.CreateSample();
+        Tree.Theme = CurrentTheme;
+        SelectedId = null;
+        ExpandedBioIds.Clear();
+        ResetView();
+        ShowStartScreen = false;
+        await OnTreeChangedAsync();
+        await SaveSessionAsync();
+        ShowStatus(L["MsgLoadedSample"]);
+    }
+
+    private async Task SetThemeAsync(string theme)
+    {
+        CurrentTheme = theme == "modern" ? "modern" : "royal";
+        Tree.Theme = CurrentTheme;
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", ThemeStorageKey, CurrentTheme);
+            await OnTreeChangedAsync();
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task SetLanguageAsync(string lang)
+    {
+        if (L.CurrentLang == lang) return;
+        L.SetLanguage(lang);
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", LangStorageKey, L.CurrentLang);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private static PersonNode NewDraft() => new() { FirstName = string.Empty, LastName = string.Empty };
+
+    private void SwitchToNewMode()
+    {
+        SelectedId = null;
+        Draft = NewDraft();
+        DraftParentId = string.Empty;
+        DraftSpouseId = string.Empty;
+    }
+
+    private void RecomputeLayout() => Layout = LayoutService.Compute(Tree, CurrentTheme == "modern");
+
+    private async Task OnTreeChangedAsync()
+    {
+        RecomputeLayout();
+        var json = TreeService.Serialize(Tree);
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", LocalStorageKey, json);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private void SelectPerson(string id)
+    {
+        SelectedId = id;
+        _ = SaveSessionAsync();
+    }
+
+    private void ToggleBio(string id)
+    {
+        if (!ExpandedBioIds.Remove(id))
+        {
+            ExpandedBioIds.Add(id);
+        }
+    }
+
+    private void OpenContextMenu(MouseEventArgs e, string targetId)
+    {
+        ContextTargetId = targetId;
+        // Offset from viewport to canvas area (sidebar 296px, header 56px).
+        ContextX = Math.Max(8, e.ClientX - 296);
+        ContextY = Math.Max(8, e.ClientY - 56);
+    }
+
+    private void CloseContextMenu()
+    {
+        ContextTargetId = null;
+        ShowSettingsPopover = false;
+    }
+
+    private async Task LinkSelectedAsPartnerAsync(PersonNode target)
+    {
+        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
+        TreeService.LinkPartner(Tree, SelectedPerson, target.Id, RelationshipStatus.Married);
+        CloseContextMenu();
+        await OnTreeChangedAsync();
+        ShowStatus($"{SelectedPerson.FullName} & {target.FullName}");
+    }
+
+    private async Task LinkSelectedAsParentAsync(PersonNode target)
+    {
+        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
+        if (target.ParentIds.Count < 2 && !target.ParentIds.Contains(SelectedPerson.Id))
+        {
+            target.ParentIds.Add(SelectedPerson.Id);
+            CloseContextMenu();
+            await OnTreeChangedAsync();
+            ShowStatus($"{SelectedPerson.FullName} → {target.FullName}");
+        }
+    }
+
+    private async Task LinkSelectedAsChildAsync(PersonNode target)
+    {
+        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
+        if (SelectedPerson.ParentIds.Count < 2 && !SelectedPerson.ParentIds.Contains(target.Id))
+        {
+            SelectedPerson.ParentIds.Add(target.Id);
+            CloseContextMenu();
+            await OnTreeChangedAsync();
+            ShowStatus($"{target.FullName} → {SelectedPerson.FullName}");
+        }
+    }
+
+    private async Task LinkSelectedAsSiblingAsync(PersonNode target)
+    {
+        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
+        SelectedPerson.ParentIds = new List<string>(target.ParentIds);
+        CloseContextMenu();
+        await OnTreeChangedAsync();
+        ShowStatus($"{SelectedPerson.FullName} ≈ {target.FullName}");
+    }
+
+    private async Task DeletePersonByIdAsync(string personId)
+    {
+        var person = Tree.People.FirstOrDefault(p => p.Id == personId);
+        if (person is null) return;
+        var name = person.FullName;
+        ExpandedBioIds.Remove(personId);
+        TreeService.DeletePerson(Tree, personId);
+        if (SelectedId == personId) SelectedId = null;
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgRemoved", name]);
+    }
+
+    private async Task SetSelectedGenderAsync(Gender gender)
+    {
+        if (SelectedPerson is null) return;
+        SelectedPerson.Gender = gender;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task AddMemberFromDraftAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Draft.FirstName) && string.IsNullOrWhiteSpace(Draft.LastName))
+        {
+            ShowStatus(L["MsgEnterName"], isError: true);
+            return;
+        }
+
+        var person = new PersonNode
+        {
+            FirstName = Draft.FirstName.Trim(),
+            LastName = Draft.LastName.Trim(),
+            Gender = Draft.Gender,
+            BirthDate = Draft.BirthDate.Trim(),
+            DeathDate = Draft.DeathDate.Trim(),
+            Profession = Draft.Profession.Trim(),
+            Country = Draft.Country.Trim(),
+            CountryCode = Draft.CountryCode,
+            FlagDataUrl = Draft.FlagDataUrl,
+            Notes = Draft.Notes.Trim(),
+            PhotoDataUrl = Draft.PhotoDataUrl
+        };
+
+        if (!string.IsNullOrEmpty(DraftParentId))
+        {
+            person.ParentIds.Add(DraftParentId);
+            var parent = Tree.People.FirstOrDefault(p => p.Id == DraftParentId);
+            var activePartner = parent?.Partners.LastOrDefault(x => x.Status is RelationshipStatus.Married or RelationshipStatus.Partner)
+                ?? parent?.Partners.LastOrDefault();
+            if (activePartner is not null)
+            {
+                person.ParentIds.Add(activePartner.PartnerId);
+            }
+        }
+
+        Tree.People.Add(person);
+
+        if (!string.IsNullOrEmpty(DraftSpouseId))
+        {
+            TreeService.LinkPartner(Tree, person, DraftSpouseId, RelationshipStatus.Married);
+        }
+
+        Draft = NewDraft();
+        DraftParentId = string.Empty;
+        DraftSpouseId = string.Empty;
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgAdded", person.FullName]);
+    }
+
+    private static List<WorldCountry> FilterCountries(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return WorldCountries.All.Take(12).ToList();
+
+        var q = query.Trim();
+        return WorldCountries.All
+            .Where(c => c.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                     || c.Code.Equals(q, StringComparison.OrdinalIgnoreCase))
+            .Take(12)
+            .ToList();
+    }
+
+    private void OnDraftCountryInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? string.Empty;
+        Draft.Country = value;
+        Draft.CountryCode = WorldCountries.FindByName(value)?.Code;
+        ShowDraftCountryMenu = true;
+    }
+
+    private void SelectDraftCountry(WorldCountry country)
+    {
+        Draft.Country = country.Name;
+        Draft.CountryCode = country.Code;
+        ShowDraftCountryMenu = false;
+    }
+
+    private async Task CloseDraftCountryMenuAsync()
+    {
+        await Task.Delay(120);
+        ShowDraftCountryMenu = false;
+    }
+
+    private async Task OnSelectedCountryInputAsync(ChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var value = e.Value?.ToString() ?? string.Empty;
+        SelectedPerson.Country = value;
+        SelectedPerson.CountryCode = WorldCountries.FindByName(value)?.Code;
+        ShowSelectedCountryMenu = true;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task SelectSelectedCountryAsync(WorldCountry country)
+    {
+        if (SelectedPerson is null) return;
+        SelectedPerson.Country = country.Name;
+        SelectedPerson.CountryCode = country.Code;
+        ShowSelectedCountryMenu = false;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task CloseSelectedCountryMenuAsync()
+    {
+        await Task.Delay(120);
+        ShowSelectedCountryMenu = false;
+    }
+
+    private async Task OnDraftPhotoSelectedAsync(InputFileChangeEventArgs e)
+    {
+        var dataUrl = await ReadAndResizeImageAsync(e.File);
+        if (dataUrl is not null) Draft.PhotoDataUrl = dataUrl;
+    }
+
+    private async Task OnSelectedPhotoSelectedAsync(InputFileChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var dataUrl = await ReadAndResizeImageAsync(e.File);
+        if (dataUrl is not null)
+        {
+            SelectedPerson.PhotoDataUrl = dataUrl;
+            await OnTreeChangedAsync();
+        }
+    }
+
+    private async Task RemoveSelectedPhotoAsync()
+    {
+        if (SelectedPerson is null) return;
+        SelectedPerson.PhotoDataUrl = null;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task OnDraftFlagSelectedAsync(InputFileChangeEventArgs e)
+    {
+        var dataUrl = await ReadAndResizeFlagAsync(e.File);
+        if (dataUrl is not null) Draft.FlagDataUrl = dataUrl;
+    }
+
+    private async Task OnSelectedFlagSelectedAsync(InputFileChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var dataUrl = await ReadAndResizeFlagAsync(e.File);
+        if (dataUrl is not null)
+        {
+            SelectedPerson.FlagDataUrl = dataUrl;
+            await OnTreeChangedAsync();
+        }
+    }
+
+    private async Task RemoveSelectedFlagAsync()
+    {
+        if (SelectedPerson is null) return;
+        SelectedPerson.FlagDataUrl = null;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task<string?> ReadAndResizeFlagAsync(IBrowserFile file)
+    {
+        try
+        {
+            const long maxBytes = 4 * 1024 * 1024;
+            using var stream = file.OpenReadStream(maxBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var rawDataUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            return await JS.InvokeAsync<string>("familyTreeInterop.resizeFlag", rawDataUrl, 96, 0.85);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+            return null;
+        }
+    }
+
+    private async Task<string?> ReadAndResizeImageAsync(IBrowserFile file)
+    {
+        try
+        {
+            const long maxBytes = 8 * 1024 * 1024;
+            using var stream = file.OpenReadStream(maxBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var rawDataUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            return await JS.InvokeAsync<string>("familyTreeInterop.resizeImage", rawDataUrl, 220, 0.82);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+            return null;
+        }
+    }
+
+    private async Task QuickAddChild(PersonNode parent)
+    {
+        var child = TreeService.AddChild(Tree, parent);
+        SelectedId = child.Id;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task QuickAddSpouse(PersonNode person)
+    {
+        var spouse = TreeService.AddSpouse(Tree, person);
+        SelectedId = spouse.Id;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task QuickAddParent(PersonNode child)
+    {
+        var parent = TreeService.AddParent(Tree, child);
+        SelectedId = parent.Id;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task QuickAddSibling(PersonNode person)
+    {
+        var sibling = TreeService.AddSibling(Tree, person);
+        SelectedId = sibling.Id;
+        await OnTreeChangedAsync();
+    }
+
+    private async Task OnAddExistingPartnerAsync(ChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var pid = e.Value?.ToString();
+        if (string.IsNullOrEmpty(pid)) return;
+        TreeService.LinkPartner(Tree, SelectedPerson, pid, RelationshipStatus.Married);
+        await OnTreeChangedAsync();
+    }
+
+    private async Task RemovePartnerAsync(string partnerId)
+    {
+        if (SelectedPerson is null) return;
+        TreeService.UnlinkPartner(Tree, SelectedPerson, partnerId);
+        await OnTreeChangedAsync();
+    }
+
+    private async Task OnPartnerStatusChangedAsync(string partnerId, ChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        if (Enum.TryParse<RelationshipStatus>(e.Value?.ToString(), out var status))
+        {
+            TreeService.SetPartnerStatus(Tree, SelectedPerson, partnerId, status);
+            await OnTreeChangedAsync();
+        }
+    }
+
+    private async Task OnAddParentSelectedAsync(ChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var pid = e.Value?.ToString();
+        if (string.IsNullOrEmpty(pid) || SelectedPerson.ParentIds.Count >= 2) return;
+        if (!SelectedPerson.ParentIds.Contains(pid))
+        {
+            SelectedPerson.ParentIds.Add(pid);
+            await OnTreeChangedAsync();
+        }
+    }
+
+    private async Task RemoveParentAsync(string parentId)
+    {
+        if (SelectedPerson is null) return;
+        SelectedPerson.ParentIds.Remove(parentId);
+        await OnTreeChangedAsync();
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        if (SelectedPerson is null) return;
+        var name = SelectedPerson.FullName;
+        ExpandedBioIds.Remove(SelectedPerson.Id);
+        TreeService.DeletePerson(Tree, SelectedPerson.Id);
+        SelectedId = null;
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgRemoved", name]);
+    }
+
+    private async Task LoadSample()
+    {
+        Tree = TreeService.CreateSample();
+        SelectedId = null;
+        ExpandedBioIds.Clear();
+        ResetView();
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgLoadedSample"]);
+    }
+
+    private async Task ResetTree()
+    {
+        Tree = TreeService.CreateEmpty();
+        SelectedId = null;
+        ExpandedBioIds.Clear();
+        Draft = NewDraft();
+        ResetView();
+        await OnTreeChangedAsync();
+    }
+
+    private async Task SaveJsonAsync()
+    {
+        Tree.Theme = CurrentTheme;
+        var compressed = TreeService.SerializeCompressed(Tree);
+        var safeName = new string(Tree.Title
+            .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' || c == ' ')
+            .ToArray())
+            .Trim()
+            .Replace(' ', '-')
+            .ToLowerInvariant();
+
+        if (string.IsNullOrWhiteSpace(safeName)) safeName = "bloodline";
+        var filename = $"{safeName}.ftree";
+
+        try
+        {
+            var base64 = Convert.ToBase64String(compressed);
+            await JS.InvokeVoidAsync("familyTreeInterop.downloadBytes", filename, base64, "application/octet-stream");
+            ShowStatus(L["MsgSaved", filename]);
+        }
+        catch (JSException ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private async Task LoadJsonAsync(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            const long maxBytes = 15 * 1024 * 1024;
+            using var stream = file.OpenReadStream(maxBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+
+            Tree = TreeService.DeserializeAuto(ms.ToArray());
+            if (Tree.Theme is "royal" or "modern")
+            {
+                CurrentTheme = Tree.Theme;
+                await JS.InvokeVoidAsync("familyTreeInterop.saveLocal", ThemeStorageKey, CurrentTheme);
+            }
+            SelectedId = null;
+            ExpandedBioIds.Clear();
+            ResetView();
+            await OnTreeChangedAsync();
+            ShowStatus(L["MsgOpened", file.Name]);
+        }
+        catch (Exception ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+        }
+    }
+
+    private void ShowStatus(string message, bool isError = false)
+    {
+        StatusMessage = message;
+        StatusIsError = isError;
+    }
+
+    private void ZoomIn() => Zoom = Math.Min(2.0, Math.Round(Zoom + 0.1, 2));
+    private void ZoomOut() => Zoom = Math.Max(0.4, Math.Round(Zoom - 0.1, 2));
+
+    private void ResetView()
+    {
+        Zoom = 0.95;
+        PanX = 32;
+        PanY = 36;
+    }
+
+    private void StartPan(PointerEventArgs e)
+    {
+        if (e.Button != 0) return;
+        IsPanning = true;
+        LastPointerX = e.ClientX;
+        LastPointerY = e.ClientY;
+    }
+
+    private void OnCanvasPointerMove(PointerEventArgs e)
+    {
+        if (!IsPanning) return;
+        PanX += e.ClientX - LastPointerX;
+        PanY += e.ClientY - LastPointerY;
+        LastPointerX = e.ClientX;
+        LastPointerY = e.ClientY;
+    }
+
+    private async Task OnCanvasPointerUpAsync(PointerEventArgs _)
+    {
+        if (IsPanning)
+        {
+            IsPanning = false;
+            await SaveSessionAsync();
+        }
+    }
+
+    private void OnWheel(WheelEventArgs e)
+    {
+        var delta = e.DeltaY < 0 ? 0.08 : -0.08;
+        Zoom = Math.Clamp(Math.Round(Zoom + delta, 2), 0.4, 2.0);
+    }
+
+    private static string Fmt(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
