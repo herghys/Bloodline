@@ -222,6 +222,8 @@
   <data name="GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Repository" xml:space="preserve"><value>Repositori</value></data>
   <data name="Website" xml:space="preserve"><value>Situs web</value></data>
+  <data name="Changelog" xml:space="preserve"><value>Catatan perubahan</value></data>
+  <data name="ChangelogTitle" xml:space="preserve"><value>Yang baru</value></data>
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
 
   <data name="Shortcuts" xml:space="preserve"><value>Pintasan</value></data>
