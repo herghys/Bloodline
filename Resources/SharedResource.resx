@@ -114,6 +114,7 @@
   <data name="AddAsChild" xml:space="preserve"><value>Add as child</value></data>
   <data name="AddAsSibling" xml:space="preserve"><value>Add as sibling</value></data>
   <data name="MakePairPartner" xml:space="preserve"><value>Make {0} &amp; {1} partners</value></data>
+  <data name="UnlinkPairPartner" xml:space="preserve"><value>Unlink {0} &amp; {1} (not partners)</value></data>
   <data name="MakeAsParentOf" xml:space="preserve"><value>Make {0} {1}'s parent</value></data>
   <data name="MakePairSibling" xml:space="preserve"><value>Make {0} &amp; {1} siblings</value></data>
   <data name="SelectAsSecond" xml:space="preserve"><value>Select as 2nd member</value></data>
@@ -124,6 +125,12 @@
   <data name="DeleteSelectedCount" xml:space="preserve"><value>Delete selected ({0})</value></data>
   <data name="MakeAllSiblings" xml:space="preserve"><value>Make all siblings</value></data>
   <data name="MakeParentOfSelected" xml:space="preserve"><value>Make {0} parent of selected ({1})</value></data>
+  <data name="AnchorBadge" xml:space="preserve"><value>Anchor</value></data>
+  <data name="SetAsAnchor" xml:space="preserve"><value>Set as anchor</value></data>
+  <data name="MakeAnchorParentOfOthers" xml:space="preserve"><value>Make {0} parent of others ({1})</value></data>
+  <data name="MakeAnchorChildOfOthers" xml:space="preserve"><value>Make {0} child of others ({1})</value></data>
+  <data name="MakeOthersSiblingsOf" xml:space="preserve"><value>Make others siblings of {0}</value></data>
+  <data name="LinkAnchorPartnerOthers" xml:space="preserve"><value>Link {0} as partner to others</value></data>
   <data name="SelectMember" xml:space="preserve"><value>Select member</value></data>
 
   <data name="StartSubtitle" xml:space="preserve"><value>Name your bloodline to begin, or continue from a saved record.</value></data>
@@ -158,9 +165,33 @@
   <data name="ReplaceWithoutSaving" xml:space="preserve"><value>Replace without saving</value></data>
   <data name="SaveAndLeave" xml:space="preserve"><value>Save &amp; start new</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Don't save</value></data>
+  <data name="AddRelative" xml:space="preserve"><value>Add relative</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>More actions</value></data>
   <data name="AutoFillSurname" xml:space="preserve"><value>Auto-fill surname</value></data>
   <data name="RemoveAllConnections" xml:space="preserve"><value>Remove all connections</value></data>
+  <data name="RemoveConnectionsAllSelected" xml:space="preserve"><value>Remove connections (all {0} selected)</value></data>
+  <data name="RemoveConnectionsFor" xml:space="preserve"><value>Remove connections for {0}</value></data>
   <data name="MsgConnectionsRemoved" xml:space="preserve"><value>Removed all connections for {0}.</value></data>
+
+  <data name="PartnerChildrenTitle" xml:space="preserve"><value>Assign existing children?</value></data>
+  <data name="PartnerChildrenDesc" xml:space="preserve"><value>{0} and {1} are now partners. Choose whether each existing child should also belong to both, or skip to keep current parents.</value></data>
+  <data name="ChildKeepCurrent" xml:space="preserve"><value>Keep current</value></data>
+  <data name="ChildBothBio" xml:space="preserve"><value>Both (Biological)</value></data>
+  <data name="ChildBothStep" xml:space="preserve"><value>Both (Step)</value></data>
+  <data name="ChildBothAdopted" xml:space="preserve"><value>Both (Adopted)</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="SkipKeepCurrent" xml:space="preserve"><value>Skip (keep current)</value></data>
+
+  <data name="Legend" xml:space="preserve"><value>Legend</value></data>
+  <data name="LegendTitle" xml:space="preserve"><value>Line legend</value></data>
+  <data name="Enlarge" xml:space="preserve"><value>Enlarge</value></data>
+  <data name="LegendBioMarried" xml:space="preserve"><value>Biological / Married</value></data>
+  <data name="LegendDivorced" xml:space="preserve"><value>Divorced</value></data>
+  <data name="LegendWidowed" xml:space="preserve"><value>Widowed</value></data>
+  <data name="LegendStep" xml:space="preserve"><value>Step parent</value></data>
+  <data name="LegendAdopted" xml:space="preserve"><value>Adopted</value></data>
+  <data name="LegendCrossGen" xml:space="preserve"><value>Cross-generation partner</value></data>
+  <data name="LegendUnusual" xml:space="preserve"><value>Unusual / inverted link</value></data>
   <data name="MsgSurnameFilled" xml:space="preserve"><value>Updated surname for {0}.</value></data>
   <data name="MsgNoSurnameSource" xml:space="preserve"><value>No parent or partner surname found to fill from.</value></data>
   <data name="MsgImpossiblePartner" xml:space="preserve"><value>Impossible: cannot link a direct parent/child as partners.</value></data>
