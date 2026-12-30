@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Untitled family tree</value></data>
+  <data name="MemberSingular" xml:space="preserve"><value>member</value></data>
+  <data name="MemberPlural" xml:space="preserve"><value>members</value></data>
+  <data name="NewMember" xml:space="preserve"><value>New member</value></data>
+  <data name="AddNewMember" xml:space="preserve"><value>+ New member</value></data>
+  <data name="StartNew" xml:space="preserve"><value>Start new</value></data>
+
+  <data name="FirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="FirstNamePlaceholder" xml:space="preserve"><value>e.g. Alistair</value></data>
+  <data name="Surname" xml:space="preserve"><value>Surname</value></data>
+  <data name="SurnamePlaceholder" xml:space="preserve"><value>e.g. Valemont</value></data>
+  <data name="Gender" xml:space="preserve"><value>Gender</value></data>
+  <data name="Female" xml:space="preserve"><value>Female</value></data>
+  <data name="Male" xml:space="preserve"><value>Male</value></data>
+  <data name="M1A1" xml:space="preserve"><value>M1A1</value></data>
+  <data name="AttackHelicopter" xml:space="preserve"><value>Attack Helicopter</value></data>
+  <data name="Born" xml:space="preserve"><value>Born</value></data>
+  <data name="BornPlaceholder" xml:space="preserve"><value>e.g. 1243</value></data>
+  <data name="Passed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="CountryOrRealm" xml:space="preserve"><value>Country or realm</value></data>
+  <data name="CountryPlaceholder" xml:space="preserve"><value>Country or custom realm</value></data>
+
+  <data name="ParentOptional" xml:space="preserve"><value>Parent (optional)</value></data>
+  <data name="PartnerOptional" xml:space="preserve"><value>Partner (optional)</value></data>
+  <data name="Partner" xml:space="preserve"><value>Partner</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="RelationshipStatus" xml:space="preserve"><value>Relationship status</value></data>
+  <data name="StatusMarried" xml:space="preserve"><value>Married</value></data>
+  <data name="StatusPartner" xml:space="preserve"><value>Partner</value></data>
+  <data name="StatusDivorced" xml:space="preserve"><value>Divorced</value></data>
+  <data name="StatusWidowed" xml:space="preserve"><value>Widowed</value></data>
+  <data name="ParentsCount" xml:space="preserve"><value>Parents ({0} of 2)</value></data>
+  <data name="LinkExistingParent" xml:space="preserve"><value>Link existing parent...</value></data>
+
+  <data name="ShortBiography" xml:space="preserve"><value>Short biography</value></data>
+  <data name="BioPlaceholder" xml:space="preserve"><value>Titles, stories, homeland, or notable deeds...</value></data>
+
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="UploadPortrait" xml:space="preserve"><value>Upload portrait</value></data>
+  <data name="ChangePortrait" xml:space="preserve"><value>Change portrait</value></data>
+  <data name="FlagOrCrest" xml:space="preserve"><value>Flag or crest</value></data>
+  <data name="NoFlag" xml:space="preserve"><value>No flag</value></data>
+  <data name="UploadCustomFlag" xml:space="preserve"><value>Upload custom flag</value></data>
+  <data name="ChangeFlag" xml:space="preserve"><value>Change flag</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+
+  <data name="AddToTree" xml:space="preserve"><value>Add to tree</value></data>
+  <data name="AddParent" xml:space="preserve"><value>Add parent</value></data>
+  <data name="AddSibling" xml:space="preserve"><value>Add sibling</value></data>
+  <data name="AddPartner" xml:space="preserve"><value>Add partner</value></data>
+  <data name="AddChild" xml:space="preserve"><value>Add child</value></data>
+  <data name="DeletePerson" xml:space="preserve"><value>Delete person</value></data>
+
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Sample" xml:space="preserve"><value>Sample</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+
+  <data name="EmptyTitle" xml:space="preserve"><value>No members yet</value></data>
+  <data name="EmptyDesc" xml:space="preserve"><value>Use the form on the left to add your first person, or load the sample family.</value></data>
+  <data name="LoadSampleFamily" xml:space="preserve"><value>Load sample family</value></data>
+
+  <data name="MsgEnterName" xml:space="preserve"><value>Enter at least a first name or surname.</value></data>
+  <data name="MsgAdded" xml:space="preserve"><value>Added {0}.</value></data>
+  <data name="MsgRemoved" xml:space="preserve"><value>Removed {0}.</value></data>
+  <data name="MsgSaved" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="MsgOpened" xml:space="preserve"><value>Opened {0}.</value></data>
+  <data name="MsgLoadedSample" xml:space="preserve"><value>Loaded House Valemont.</value></data>
+
+  <data name="AddAsPartner" xml:space="preserve"><value>Add as partner</value></data>
+  <data name="AddAsParent" xml:space="preserve"><value>Add as parent</value></data>
+  <data name="AddAsChild" xml:space="preserve"><value>Add as child</value></data>
+  <data name="AddAsSibling" xml:space="preserve"><value>Add as sibling</value></data>
+  <data name="SelectMember" xml:space="preserve"><value>Select member</value></data>
+
+  <data name="StartSubtitle" xml:space="preserve"><value>Name your bloodline to begin, or continue from a saved record.</value></data>
+  <data name="BloodlineName" xml:space="preserve"><value>Bloodline name</value></data>
+  <data name="BloodlineNamePlaceholder" xml:space="preserve"><value>e.g. House Valemont</value></data>
+  <data name="StartBloodline" xml:space="preserve"><value>Start bloodline</value></data>
+  <data name="ContinueSaved" xml:space="preserve"><value>Continue "{0}"</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>Open saved file (.ftree / .json)</value></data>
+  <data name="OrText" xml:space="preserve"><value>or</value></data>
+
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="SizeNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="ShowBirthDate" xml:space="preserve"><value>Birth date</value></data>
+  <data name="ShowDeathDate" xml:space="preserve"><value>Death date</value></data>
+  <data name="Profession" xml:space="preserve"><value>Profession / title</value></data>
+  <data name="ProfessionPlaceholder" xml:space="preserve"><value>e.g. Knight, Doctor, Archmage</value></data>
+  <data name="ShowProfession" xml:space="preserve"><value>Profession</value></data>
+  <data name="ShowCountry" xml:space="preserve"><value>Country / flag</value></data>
+  <data name="ShowPortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="ShowBio" xml:space="preserve"><value>Bio button</value></data>
+</root>

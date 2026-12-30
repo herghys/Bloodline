@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Silsilah tanpa judul</value></data>
+  <data name="MemberSingular" xml:space="preserve"><value>anggota</value></data>
+  <data name="MemberPlural" xml:space="preserve"><value>anggota</value></data>
+  <data name="NewMember" xml:space="preserve"><value>Anggota baru</value></data>
+  <data name="AddNewMember" xml:space="preserve"><value>+ Anggota baru</value></data>
+  <data name="StartNew" xml:space="preserve"><value>Mulai baru</value></data>
+
+  <data name="FirstName" xml:space="preserve"><value>Nama depan</value></data>
+  <data name="FirstNamePlaceholder" xml:space="preserve"><value>mis. Alistair</value></data>
+  <data name="Surname" xml:space="preserve"><value>Nama belakang</value></data>
+  <data name="SurnamePlaceholder" xml:space="preserve"><value>mis. Valemont</value></data>
+  <data name="Gender" xml:space="preserve"><value>Jenis kelamin</value></data>
+  <data name="Female" xml:space="preserve"><value>Perempuan</value></data>
+  <data name="Male" xml:space="preserve"><value>Laki-laki</value></data>
+  <data name="M1A1" xml:space="preserve"><value>M1A1</value></data>
+  <data name="AttackHelicopter" xml:space="preserve"><value>Helikopter Tempur</value></data>
+  <data name="Born" xml:space="preserve"><value>Lahir</value></data>
+  <data name="BornPlaceholder" xml:space="preserve"><value>mis. 1243</value></data>
+  <data name="Passed" xml:space="preserve"><value>Wafat</value></data>
+  <data name="Optional" xml:space="preserve"><value>Opsional</value></data>
+  <data name="CountryOrRealm" xml:space="preserve"><value>Negara atau wilayah</value></data>
+  <data name="CountryPlaceholder" xml:space="preserve"><value>Negara atau kerajaan kustom</value></data>
+
+  <data name="ParentOptional" xml:space="preserve"><value>Orang tua (opsional)</value></data>
+  <data name="PartnerOptional" xml:space="preserve"><value>Pasangan (opsional)</value></data>
+  <data name="Partner" xml:space="preserve"><value>Pasangan</value></data>
+  <data name="None" xml:space="preserve"><value>Tidak ada</value></data>
+  <data name="RelationshipStatus" xml:space="preserve"><value>Status hubungan</value></data>
+  <data name="StatusMarried" xml:space="preserve"><value>Menikah</value></data>
+  <data name="StatusPartner" xml:space="preserve"><value>Pasangan</value></data>
+  <data name="StatusDivorced" xml:space="preserve"><value>Bercerai</value></data>
+  <data name="StatusWidowed" xml:space="preserve"><value>Duda / Janda</value></data>
+  <data name="ParentsCount" xml:space="preserve"><value>Orang tua ({0} dari 2)</value></data>
+  <data name="LinkExistingParent" xml:space="preserve"><value>Pilih orang tua yang ada...</value></data>
+
+  <data name="ShortBiography" xml:space="preserve"><value>Biografi singkat</value></data>
+  <data name="BioPlaceholder" xml:space="preserve"><value>Gelar, kisah, asal daerah, atau catatan penting...</value></data>
+
+  <data name="Portrait" xml:space="preserve"><value>Foto</value></data>
+  <data name="UploadPortrait" xml:space="preserve"><value>Unggah foto</value></data>
+  <data name="ChangePortrait" xml:space="preserve"><value>Ganti foto</value></data>
+  <data name="FlagOrCrest" xml:space="preserve"><value>Bendera atau lambang</value></data>
+  <data name="NoFlag" xml:space="preserve"><value>Tanpa bendera</value></data>
+  <data name="UploadCustomFlag" xml:space="preserve"><value>Unggah bendera kustom</value></data>
+  <data name="ChangeFlag" xml:space="preserve"><value>Ganti bendera</value></data>
+  <data name="Remove" xml:space="preserve"><value>Hapus</value></data>
+
+  <data name="AddToTree" xml:space="preserve"><value>Tambahkan ke silsilah</value></data>
+  <data name="AddParent" xml:space="preserve"><value>Tambah orang tua</value></data>
+  <data name="AddSibling" xml:space="preserve"><value>Tambah saudara</value></data>
+  <data name="AddPartner" xml:space="preserve"><value>Tambah pasangan</value></data>
+  <data name="AddChild" xml:space="preserve"><value>Tambah anak</value></data>
+  <data name="DeletePerson" xml:space="preserve"><value>Hapus anggota</value></data>
+
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Open" xml:space="preserve"><value>Buka</value></data>
+  <data name="Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Sample" xml:space="preserve"><value>Contoh</value></data>
+  <data name="Clear" xml:space="preserve"><value>Kosongkan</value></data>
+
+  <data name="EmptyTitle" xml:space="preserve"><value>Belum ada anggota</value></data>
+  <data name="EmptyDesc" xml:space="preserve"><value>Gunakan formulir di kiri untuk menambahkan anggota pertama, atau muat contoh keluarga.</value></data>
+  <data name="LoadSampleFamily" xml:space="preserve"><value>Muat contoh keluarga</value></data>
+
+  <data name="MsgEnterName" xml:space="preserve"><value>Masukkan minimal nama depan atau nama belakang.</value></data>
+  <data name="MsgAdded" xml:space="preserve"><value>{0} ditambahkan.</value></data>
+  <data name="MsgRemoved" xml:space="preserve"><value>{0} dihapus.</value></data>
+  <data name="MsgSaved" xml:space="preserve"><value>{0} disimpan.</value></data>
+  <data name="MsgOpened" xml:space="preserve"><value>{0} dibuka.</value></data>
+  <data name="MsgLoadedSample" xml:space="preserve"><value>Contoh House Valemont dimuat.</value></data>
+
+  <data name="AddAsPartner" xml:space="preserve"><value>Jadikan sebagai pasangan</value></data>
+  <data name="AddAsParent" xml:space="preserve"><value>Jadikan sebagai orang tua</value></data>
+  <data name="AddAsChild" xml:space="preserve"><value>Jadikan sebagai anak</value></data>
+  <data name="AddAsSibling" xml:space="preserve"><value>Jadikan sebagai saudara</value></data>
+  <data name="SelectMember" xml:space="preserve"><value>Pilih anggota</value></data>
+
+  <data name="StartSubtitle" xml:space="preserve"><value>Beri nama silsilah untuk memulai, atau lanjutkan dari berkas tersimpan.</value></data>
+  <data name="BloodlineName" xml:space="preserve"><value>Nama silsilah</value></data>
+  <data name="BloodlineNamePlaceholder" xml:space="preserve"><value>mis. House Valemont</value></data>
+  <data name="StartBloodline" xml:space="preserve"><value>Mulai silsilah</value></data>
+  <data name="ContinueSaved" xml:space="preserve"><value>Lanjutkan "{0}"</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>Buka berkas tersimpan (.ftree / .json)</value></data>
+  <data name="OrText" xml:space="preserve"><value>atau</value></data>
+
+  <data name="Settings" xml:space="preserve"><value>Pengaturan</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Ukuran font</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Kecil</value></data>
+  <data name="SizeNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Besar</value></data>
+  <data name="ShowBirthDate" xml:space="preserve"><value>Tanggal lahir</value></data>
+  <data name="ShowDeathDate" xml:space="preserve"><value>Tanggal wafat</value></data>
+  <data name="Profession" xml:space="preserve"><value>Profesi / gelar</value></data>
+  <data name="ProfessionPlaceholder" xml:space="preserve"><value>mis. Ksatria, Dokter, Penyihir</value></data>
+  <data name="ShowProfession" xml:space="preserve"><value>Profesi</value></data>
+  <data name="ShowCountry" xml:space="preserve"><value>Negara / bendera</value></data>
+  <data name="ShowPortrait" xml:space="preserve"><value>Foto</value></data>
+  <data name="ShowBio" xml:space="preserve"><value>Tombol bio</value></data>
+</root>
