@@ -754,7 +754,7 @@
                                 <span class="fb-card-anchor-badge">@L["AnchorBadge"]</span>
                             }
 
-                            @if (IsMultiSelectMode)
+                            @if (IsMultiSelectMode || MultiSelectedIds.Count >= 2)
                             {
                                 var isChecked = MultiSelectedIds.Contains(person.Id);
                                 <span class="fb-card-check @(isChecked ? "is-checked" : "")" aria-hidden="true">
