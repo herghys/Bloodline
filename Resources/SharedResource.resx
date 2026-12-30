@@ -111,4 +111,8 @@
   <data name="ShowCountry" xml:space="preserve"><value>Country / flag</value></data>
   <data name="ShowPortrait" xml:space="preserve"><value>Portrait</value></data>
   <data name="ShowBio" xml:space="preserve"><value>Bio button</value></data>
+
+  <data name="SupportText" xml:space="preserve"><value>Support</value></data>
+  <data name="BuyMeACoffee" xml:space="preserve"><value>Buy Me a Coffee</value></data>
+  <data name="PayPal" xml:space="preserve"><value>PayPal</value></data>
 </root>
