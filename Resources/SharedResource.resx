@@ -74,6 +74,10 @@
 
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
   <data name="Focus" xml:space="preserve"><value>Focus</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="MsgUndone" xml:space="preserve"><value>Undone.</value></data>
+  <data name="MsgRedone" xml:space="preserve"><value>Redone.</value></data>
   <data name="Open" xml:space="preserve"><value>Open</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="Sample" xml:space="preserve"><value>Sample</value></data>
@@ -119,6 +123,10 @@
   <data name="BirthConflictDesc" xml:space="preserve"><value>The parents have different surnames. Which one should be used?</value></data>
   <data name="LeaveBlank" xml:space="preserve"><value>Leave blank</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="StartNewConfirmTitle" xml:space="preserve"><value>Leave current bloodline?</value></data>
+  <data name="StartNewConfirmDesc" xml:space="preserve"><value>Download your bloodline as a .ftree file before starting new, or leave without saving.</value></data>
+  <data name="SaveAndLeave" xml:space="preserve"><value>Save &amp; start new</value></data>
+  <data name="LeaveWithoutSaving" xml:space="preserve"><value>Don't save</value></data>
   <data name="AutoFillSurname" xml:space="preserve"><value>Auto-fill surname</value></data>
   <data name="MsgSurnameFilled" xml:space="preserve"><value>Updated surname for {0}.</value></data>
   <data name="MsgNoSurnameSource" xml:space="preserve"><value>No parent or partner surname found to fill from.</value></data>

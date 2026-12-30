@@ -43,6 +43,32 @@ window.familyTreeInterop = {
     reloadPage: function () {
         location.reload();
     },
+    registerUndoRedo: function (dotNetRef) {
+        if (window._bloodlineUndoHandler) {
+            window.removeEventListener("keydown", window._bloodlineUndoHandler);
+        }
+        window._bloodlineUndoHandler = function (e) {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+            if (!(e.ctrlKey || e.metaKey)) return;
+
+            const key = e.key.toLowerCase();
+            if (key === "z" && !e.shiftKey) {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnUndoShortcut");
+            } else if (key === "y" || (key === "z" && e.shiftKey)) {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnRedoShortcut");
+            }
+        };
+        window.addEventListener("keydown", window._bloodlineUndoHandler);
+    },
+    unregisterUndoRedo: function () {
+        if (window._bloodlineUndoHandler) {
+            window.removeEventListener("keydown", window._bloodlineUndoHandler);
+            window._bloodlineUndoHandler = null;
+        }
+    },
     resizeImage: function (dataUrl, maxSize, quality) {
         return new Promise((resolve, reject) => {
             const img = new Image();

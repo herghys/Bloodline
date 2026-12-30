@@ -231,6 +231,20 @@ html, body {
     flex-shrink: 0;
 }
 
+.fb-version {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-muted);
+    opacity: 0.72;
+    margin-top: -6px;
+}
+
+.fb-float-version {
+    font-size: 11px;
+    opacity: 0.72;
+    white-space: nowrap;
+}
+
 .fb-support-float a {
     color: var(--gold-light);
     text-decoration: none;
@@ -1183,6 +1197,13 @@ html, body {
 .fb-tool-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+.fb-tool-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 7px;
 }
 
 .fb-tool-sep {
