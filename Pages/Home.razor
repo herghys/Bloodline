@@ -66,9 +66,23 @@
 
                 <div class="fb-support-row">
                     <span>@L["SupportText"]:</span>
-                    <a href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">@L["BuyMeACoffee"]</a>
+                    <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                            <line x1="6" y1="2" x2="6" y2="4"></line>
+                            <line x1="10" y1="2" x2="10" y2="4"></line>
+                            <line x1="14" y1="2" x2="14" y2="4"></line>
+                        </svg>
+                        <span>@L["BuyMeACoffee"]</span>
+                    </a>
                     <span aria-hidden="true">·</span>
-                    <a href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">@L["PayPal"]</a>
+                    <a class="fb-support-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.77.77 0 0 1 .757-.629h6.72c2.257 0 3.84.462 4.706 1.372.813.854 1.078 2.09.788 3.675-.023.128-.052.26-.086.395-.59 2.976-2.36 4.496-5.263 4.52l-1.565.013a.77.77 0 0 0-.76.647l-.72 4.56a.641.641 0 0 1-.633.54H7.076v-.476z"/>
+                        </svg>
+                        <span>@L["PayPal"]</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -476,12 +490,6 @@
                     </button>
                 }
             </div>
-
-            <div class="fb-sidebar-support">
-                <a href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">@L["BuyMeACoffee"]</a>
-                <span aria-hidden="true">·</span>
-                <a href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">@L["PayPal"]</a>
-            </div>
         </aside>
 
         <main class="fb-canvas"
@@ -733,6 +741,26 @@
                     </button>
                 </div>
             }
+
+            <div class="fb-support-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+                <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                        <line x1="6" y1="2" x2="6" y2="4"></line>
+                        <line x1="10" y1="2" x2="10" y2="4"></line>
+                        <line x1="14" y1="2" x2="14" y2="4"></line>
+                    </svg>
+                    <span>@L["BuyMeACoffee"]</span>
+                </a>
+                <span aria-hidden="true">·</span>
+                <a class="fb-support-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.77.77 0 0 1 .757-.629h6.72c2.257 0 3.84.462 4.706 1.372.813.854 1.078 2.09.788 3.675-.023.128-.052.26-.086.395-.59 2.976-2.36 4.496-5.263 4.52l-1.565.013a.77.77 0 0 0-.76.647l-.72 4.56a.641.641 0 0 1-.633.54H7.076v-.476z"/>
+                    </svg>
+                    <span>@L["PayPal"]</span>
+                </a>
+            </div>
 
             @if (!string.IsNullOrEmpty(StatusMessage))
             {
