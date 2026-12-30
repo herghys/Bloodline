@@ -1,0 +1,35 @@
+@inject LocalizationService L
+
+<div class="fb-modal-backdrop" @onclick="OnClose">
+    <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
+        <h3 class="fb-modal-title">@L["ShortcutsTitle"]</h3>
+        <div class="fb-help-section-title">@L["HowToUseTitle"]</div>
+        <ul class="fb-help-tips">
+            <li>@L["TipClickEdit"]</li>
+            <li>@L["TipRightClick"]</li>
+            <li>@L["TipMultiSelect"]</li>
+            <li>@L["TipPinchZoom"]</li>
+        </ul>
+        <div class="fb-help-section-title">@L["Shortcuts"]</div>
+        <div class="fb-shortcuts-list">
+            <div class="fb-shortcut-row"><span>@L["Undo"]</span><kbd class="fb-kbd">Ctrl + Z</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["Redo"]</span><kbd class="fb-kbd">Ctrl + Y</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutSave"]</span><kbd class="fb-kbd">Ctrl + S</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutExport"]</span><kbd class="fb-kbd">Ctrl + E</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutZoom"]</span><kbd class="fb-kbd">+ / -</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutReset"]</span><kbd class="fb-kbd">0</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutFocus"]</span><kbd class="fb-kbd">F</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutSidebar"]</span><kbd class="fb-kbd">B</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutNew"]</span><kbd class="fb-kbd">N</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutDelete"]</span><kbd class="fb-kbd">Delete</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutMultiSelect"]</span><kbd class="fb-kbd">Ctrl + Click</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutEscape"]</span><kbd class="fb-kbd">Esc</kbd></div>
+            <div class="fb-shortcut-row"><span>@L["ShortcutHelp"]</span><kbd class="fb-kbd">?</kbd></div>
+        </div>
+        <button type="button" class="fb-btn fb-btn-block" @onclick="OnClose">@L["Close"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+}

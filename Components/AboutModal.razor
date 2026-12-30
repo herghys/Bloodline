@@ -1,0 +1,51 @@
+@inject LocalizationService L
+
+<div class="fb-modal-backdrop" @onclick="OnClose">
+    <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
+        <div class="fb-about-head">
+            <img class="fb-about-logo" src="favicon.svg?v=@Version" alt="Bloodline" />
+            <div>
+                <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
+                <span class="fb-about-ver">
+                    v@(Version) · <button type="button" class="fb-about-trigger fb-about-link" @onclick="OnOpenChangelog">@L["Changelog"]</button>
+                </span>
+            </div>
+        </div>
+        <p class="fb-modal-desc fb-about-desc">@L["AboutDesc"]</p>
+        <div class="fb-about-rows">
+            <div class="fb-about-row">
+                <span class="fb-about-label">@L["Creator"]</span>
+                <span class="fb-about-value">Herghys</span>
+            </div>
+            <div class="fb-about-row">
+                <span class="fb-about-label">@L["GitHub"]</span>
+                <a class="fb-about-value fb-about-link" href="https://github.com/herghys" target="_blank" rel="noopener noreferrer">github.com/herghys</a>
+            </div>
+            <div class="fb-about-row">
+                <span class="fb-about-label">@L["Repository"]</span>
+                <a class="fb-about-value fb-about-link" href="https://github.com/herghys/Bloodline" target="_blank" rel="noopener noreferrer">github.com/herghys/Bloodline</a>
+            </div>
+            <div class="fb-about-row">
+                <span class="fb-about-label">@L["Website"]</span>
+                <span class="fb-about-links">
+                    <a class="fb-about-link" href="https://bloodline-herghys.vercel.app" target="_blank" rel="noopener noreferrer">bloodline-herghys.vercel.app</a>
+                    <a class="fb-about-link" href="https://herghys.github.io/Bloodline/" target="_blank" rel="noopener noreferrer">herghys.github.io/Bloodline</a>
+                </span>
+            </div>
+            <div class="fb-about-row">
+                <span class="fb-about-label">@L["SupportText"]</span>
+                <span class="fb-about-links">
+                    <a class="fb-about-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">@L["BuyMeACoffee"]</a>
+                    <a class="fb-about-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">@L["PayPal"]</a>
+                </span>
+            </div>
+        </div>
+        <button type="button" class="fb-btn fb-btn-block" @onclick="OnClose">@L["Close"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Version { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnOpenChangelog { get; set; }
+}

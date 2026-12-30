@@ -1,0 +1,102 @@
+@inject LocalizationService L
+
+<div class="fb-modal-backdrop" @onclick="OnClose">
+    <div class="fb-modal fb-changelog-modal" @onclick:stopPropagation="true">
+        <h3 class="fb-modal-title">@L["ChangelogTitle"]</h3>
+        <div class="fb-changelog-list">
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v3.0.0</div>
+                <ul>
+                    <li>Major load-speed &amp; size reduction: disabled full ICU locale bundle and removed unused Bootstrap &amp; template assets</li>
+                    <li>Modular architecture: extracted Components (StartScreen, CanvasDock, LineLegend, modals)</li>
+                    <li>Split Models &amp; Services: added LayoutModels, SampleTreeFactory, and TreeSerializer</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.5.3</div>
+                <ul>
+                    <li>Added clickable circular selection checkboxes on cards during multi-select</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.5.2</div>
+                <ul>
+                    <li>Fixed mobile viewport height (100dvh + safe area padding) so Legend, Support, and sidebar bottom are no longer cropped behind browser toolbars</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.5.1</div>
+                <ul>
+                    <li>Added Select mode toggle button in dock for tap-to-multi-select on mobile &amp; desktop</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.5.0</div>
+                <ul>
+                    <li>Grouped context menu (Add relative, More actions)</li>
+                    <li>Illustrator-style Anchor multi-select with Set as anchor</li>
+                    <li>Unlink partners and multi-select Remove all connections</li>
+                    <li>Assign existing children popup when linking partners</li>
+                    <li>Zero-jog parent-child connector lines</li>
+                    <li>Collapsible Line Legend with Enlarge modal &amp; teal Adopted line</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.4.1</div>
+                <ul>
+                    <li>Smart context menu positioning (flips up/left near viewport edges)</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.4.0</div>
+                <ul>
+                    <li>Per-person naming tradition with conflict prompts</li>
+                    <li>Collapsible sidebar &amp; responsive mobile layout</li>
+                    <li>Start-screen overwrite confirmation before replacing saved tree</li>
+                    <li>Multi-select (Ctrl+Click / Shift+Click) for 2 or more members</li>
+                    <li>Canvas-only pinch / Ctrl+Scroll zoom (keeps browser zoom free)</li>
+                    <li>Keyboard shortcuts &amp; Help (?) modal</li>
+                    <li>Remove all connections context menu action</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.3.1</div>
+                <ul>
+                    <li>Fixed PDF / Print export using hidden iframe instead of about:blank</li>
+                    <li>Added About modal &amp; website URL on exports</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.3.0</div>
+                <ul>
+                    <li>Export support: JPEG, PNG, SVG, PDF / Print, and CSV</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.1.0 – v2.2.2</div>
+                <ul>
+                    <li>40-step Undo / Redo persisted in localStorage</li>
+                    <li>Start new save/cancel prompt &amp; version label</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v2.0.0</div>
+                <ul>
+                    <li>Multiple partners, step/adopted parents, and cross-generation routing</li>
+                    <li>Married surnames, naming traditions, and auto-fill surname</li>
+                </ul>
+            </div>
+            <div class="fb-changelog-entry">
+                <div class="fb-changelog-ver">v1.0.0</div>
+                <ul>
+                    <li>Initial release: Royal &amp; Modern themes, EN/ID localization, .ftree save/load</li>
+                </ul>
+            </div>
+        </div>
+        <button type="button" class="fb-btn fb-btn-block" @onclick="OnClose">@L["Close"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+}

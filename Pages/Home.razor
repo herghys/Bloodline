@@ -14,84 +14,20 @@
 <div class="fb-app" data-theme="@CurrentTheme" data-fontsize="@Tree.Settings.FontSize">
     @if (ShowStartScreen)
     {
-        <div class="fb-start">
-            <div class="fb-start-top">
-                <div class="fb-lang-switch" role="group" aria-label="Style">
-                    <button class="fb-lang-btn @(CurrentTheme == "royal" ? "is-active" : "")" @onclick='() => SetThemeAsync("royal")'>Royal</button>
-                    <button class="fb-lang-btn @(CurrentTheme == "modern" ? "is-active" : "")" @onclick='() => SetThemeAsync("modern")'>Modern</button>
-                </div>
-                <div class="fb-lang-switch" role="group" aria-label="Language">
-                    <button class="fb-lang-btn @(CurrentLang == "en" ? "is-active" : "")" @onclick='() => SetLanguageAsync("en")'>EN</button>
-                    <button class="fb-lang-btn @(CurrentLang == "id" ? "is-active" : "")" @onclick='() => SetLanguageAsync("id")'>ID</button>
-                </div>
-            </div>
-
-            <div class="fb-start-card">
-                <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.5.3" alt="B" />
-                    <h1 class="fb-start-title">loodline</h1>
-                </div>
-                <p class="fb-start-sub">@L["StartSubtitle"]</p>
-
-                <label class="fb-field">
-                    <span>@L["BloodlineName"]</span>
-                    <input @bind="NewBloodlineName"
-                           @bind:event="oninput"
-                           @onkeydown="OnStartKeyDown"
-                           placeholder="@L["BloodlineNamePlaceholder"]" />
-                </label>
-
-                <button class="fb-btn fb-btn-sage fb-btn-block" @onclick="StartNewBloodlineAsync">
-                    @L["StartBloodline"]
-                </button>
-
-                <div class="fb-start-or"><span>@L["OrText"]</span></div>
-
-                <div class="fb-start-secondary">
-                    @if (CachedTree is not null)
-                    {
-                        <button class="fb-btn fb-btn-block" @onclick="ResumeCachedTree">
-                            @L["ContinueSaved", CachedTree.Title]
-                        </button>
-                    }
-
-                    <label class="fb-btn fb-btn-block fb-file-btn fb-center-btn">
-                        @L["OpenFile"]
-                        <InputFile OnChange="LoadJsonFromStartAsync" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
-                    </label>
-
-                    <button class="fb-link-btn fb-start-sample" @onclick="LoadSampleFromStartAsync">
-                        @L["LoadSampleFamily"]
-                    </button>
-                </div>
-
-                <div class="fb-support-row">
-                    <span>@L["SupportText"]:</span>
-                    <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
-                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
-                            <line x1="6" y1="2" x2="6" y2="4"></line>
-                            <line x1="10" y1="2" x2="10" y2="4"></line>
-                            <line x1="14" y1="2" x2="14" y2="4"></line>
-                        </svg>
-                        <span>@L["BuyMeACoffee"]</span>
-                    </a>
-                    <span aria-hidden="true">·</span>
-                    <a class="fb-support-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.77.77 0 0 1 .757-.629h6.72c2.257 0 3.84.462 4.706 1.372.813.854 1.078 2.09.788 3.675-.023.128-.052.26-.086.395-.59 2.976-2.36 4.496-5.263 4.52l-1.565.013a.77.77 0 0 0-.76.647l-.72 4.56a.641.641 0 0 1-.633.54H7.076v-.476z"/>
-                        </svg>
-                        <span>@L["PayPal"]</span>
-                    </a>
-                </div>
-                <div class="fb-version">
-                    <button type="button" class="fb-about-trigger" @onclick="() => ShowAboutModal = true">@L["About"]</button>
-                    <span aria-hidden="true"> · </span>
-                    <button type="button" class="fb-about-trigger" @onclick="() => ShowChangelogModal = true">v@(AppVersion)</button>
-                </div>
-            </div>
-        </div>
+        <StartScreen Version="@AppVersion"
+                     CurrentTheme="@CurrentTheme"
+                     CurrentLang="@CurrentLang"
+                     @bind-NewBloodlineName="NewBloodlineName"
+                     CachedTree="CachedTree"
+                     OnSetTheme="SetThemeAsync"
+                     OnSetLanguage="SetLanguageAsync"
+                     OnKeyDown="OnStartKeyDown"
+                     OnStartNew="StartNewBloodlineAsync"
+                     OnResumeCached="ResumeCachedTree"
+                     OnOpenFile="LoadJsonFromStartAsync"
+                     OnLoadSample="LoadSampleFromStartAsync"
+                     OnOpenAbout="() => ShowAboutModal = true"
+                     OnOpenChangelog="() => ShowChangelogModal = true" />
     }
     else
     {
@@ -109,7 +45,7 @@
                 </svg>
             </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.5.3" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=3.0.0" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -635,49 +571,27 @@
                 </div>
             }
 
-            <div class="fb-canvas-dock" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
-                <button class="fb-tool-btn fb-tool-icon" @onclick="UndoAsync" disabled="@(UndoStack.Count == 0)" title="@($"{L["Undo"]} (Ctrl+Z)")" aria-label="@L["Undo"]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 14 4 9l5-5"></path>
-                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
-                    </svg>
-                </button>
-                <button class="fb-tool-btn fb-tool-icon" @onclick="RedoAsync" disabled="@(RedoStack.Count == 0)" title="@($"{L["Redo"]} (Ctrl+Y)")" aria-label="@L["Redo"]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m15 14 5-5-5-5"></path>
-                        <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
-                    </svg>
-                </button>
-                <span class="fb-tool-sep"></span>
-                <button class="fb-tool-btn" @onclick="ZoomOut" title="Zoom out">−</button>
-                <span class="fb-zoom-text">@($"{(int)Math.Round(Zoom * 100)}%")</span>
-                <button class="fb-tool-btn" @onclick="ZoomIn" title="Zoom in">+</button>
-                <span class="fb-tool-sep"></span>
-                <button class="fb-tool-btn @(ShowSettingsPopover ? "is-active" : "")" @onclick="() => ShowSettingsPopover = !ShowSettingsPopover">@L["Settings"]</button>
-                <button class="fb-tool-btn @(IsMultiSelectMode ? "is-active" : "")" @onclick="() => IsMultiSelectMode = !IsMultiSelectMode" title="@L["TipMultiSelect"]">
-                    @(MultiSelectedIds.Count >= 2 ? $"{L["SelectMode"]} ({MultiSelectedIds.Count})" : L["SelectMode"])
-                </button>
-                <button class="fb-tool-btn" @onclick="FocusSelectionOrTree">@L["Focus"]</button>
-                <button class="fb-tool-btn" @onclick="ResetView">@L["Reset"]</button>
-                <span class="fb-tool-sep"></span>
-                <label class="fb-tool-btn fb-file-btn">
-                    @L["Open"]
-                    <InputFile OnChange="LoadJsonAsync" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
-                </label>
-                <button class="fb-tool-btn" @onclick="SaveJsonAsync" disabled="@(Tree.People.Count == 0)">@L["Save"]</button>
-                <button class="fb-tool-btn" @onclick="() => ShowExportModal = true" disabled="@(Tree.People.Count == 0)">@L["Export"]</button>
-                <span class="fb-tool-sep"></span>
-                <button class="fb-tool-btn" @onclick="LoadSample">@L["Sample"]</button>
-                <button class="fb-tool-btn" @onclick="ResetTree">@L["Clear"]</button>
-                <span class="fb-tool-sep"></span>
-                <button type="button" class="fb-tool-btn fb-tool-icon" @onclick="() => ShowShortcutsModal = true" title="@($"{L["ShortcutsTitle"]} (?)")" aria-label="@L["ShortcutsTitle"]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                </button>
-            </div>
+            <CanvasDock CanUndo="@(UndoStack.Count > 0)"
+                        CanRedo="@(RedoStack.Count > 0)"
+                        Zoom="@Zoom"
+                        ShowSettings="@ShowSettingsPopover"
+                        IsMultiSelectMode="@IsMultiSelectMode"
+                        SelectedCount="@MultiSelectedIds.Count"
+                        HasPeople="@(Tree.People.Count > 0)"
+                        OnUndo="UndoAsync"
+                        OnRedo="RedoAsync"
+                        OnZoomIn="ZoomIn"
+                        OnZoomOut="ZoomOut"
+                        OnToggleSettings="() => ShowSettingsPopover = !ShowSettingsPopover"
+                        OnToggleSelectMode="() => IsMultiSelectMode = !IsMultiSelectMode"
+                        OnFocus="FocusSelectionOrTree"
+                        OnReset="ResetView"
+                        OnOpenFile="LoadJsonAsync"
+                        OnSave="SaveJsonAsync"
+                        OnExport="() => ShowExportModal = true"
+                        OnSample="LoadSample"
+                        OnClear="ResetTree"
+                        OnHelp="() => ShowShortcutsModal = true" />
 
             @if (Tree.People.Count == 0)
             {
@@ -1026,59 +940,9 @@
                 </div>
             }
 
-            <div class="fb-legend-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
-                @if (ShowLegend)
-                {
-                    <div class="fb-legend-card" role="region" aria-label="@L["LegendTitle"]">
-                        <div class="fb-legend-title">
-                            <span>@L["LegendTitle"]</span>
-                            <button type="button" class="fb-legend-expand-btn" @onclick="() => ShowLegendModal = true" title="@L["Enlarge"]" aria-label="@L["Enlarge"]">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="15 3 21 3 21 9"></polyline>
-                                    <polyline points="9 21 3 21 3 15"></polyline>
-                                    <line x1="21" y1="3" x2="14" y2="10"></line>
-                                    <line x1="3" y1="21" x2="10" y2="14"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#2c3646" stroke-width="2.4" /></svg>
-                            <span>@L["LegendBioMarried"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="14" aria-hidden="true">
-                                <line x1="0" y1="7" x2="44" y2="7" stroke="#8e3b3b" stroke-width="2.4" stroke-dasharray="6 4" />
-                                <line x1="19" y1="12" x2="22" y2="2" stroke="#8e3b3b" stroke-width="2" />
-                                <line x1="23" y1="12" x2="26" y2="2" stroke="#8e3b3b" stroke-width="2" />
-                            </svg>
-                            <span>@L["LegendDivorced"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 4" /></svg>
-                            <span>@L["LegendWidowed"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#5b6472" stroke-width="2.2" stroke-dasharray="7 4" /></svg>
-                            <span>@L["LegendStep"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#1f7a5c" stroke-width="2.6" stroke-dasharray="3 4" /></svg>
-                            <span>@L["LegendAdopted"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#8c6d3f" stroke-width="2.4" stroke-dasharray="6 3" /></svg>
-                            <span>@L["LegendCrossGen"]</span>
-                        </div>
-                        <div class="fb-legend-row">
-                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#b33a3a" stroke-width="2.6" stroke-dasharray="7 3" /></svg>
-                            <span>@L["LegendUnusual"]</span>
-                        </div>
-                    </div>
-                }
-                <button type="button" class="fb-legend-toggle" @onclick="() => ShowLegend = !ShowLegend" aria-expanded="@ShowLegend">
-                    <span>@L["Legend"]</span>
-                </button>
-            </div>
+            <LineLegend IsOpen="ShowLegend"
+                        OnToggle="() => ShowLegend = !ShowLegend"
+                        OnEnlarge="() => ShowLegendModal = true" />
 
             <div class="fb-support-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
                 <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
@@ -1157,50 +1021,12 @@
     }
     @if (ShowExportModal)
     {
-        <div class="fb-modal-backdrop" @onclick="() => ShowExportModal = false">
-            <div class="fb-modal fb-export-modal" @onclick:stopPropagation="true">
-                <h3 class="fb-modal-title">@L["ExportTitle"]</h3>
-                <p class="fb-modal-desc">@L["ExportSubtitle"]</p>
-                <div class="fb-export-list">
-                    <button type="button" class="fb-export-item" @onclick="ExportJpegAsync">
-                        <span class="fb-export-badge is-jpeg">JPEG</span>
-                        <span class="fb-export-text">
-                            <strong>@L["ExportJpegTitle"]</strong>
-                            <small>@L["ExportJpegDesc"]</small>
-                        </span>
-                    </button>
-                    <button type="button" class="fb-export-item" @onclick="ExportPngAsync">
-                        <span class="fb-export-badge is-png">PNG</span>
-                        <span class="fb-export-text">
-                            <strong>@L["ExportPngTitle"]</strong>
-                            <small>@L["ExportPngDesc"]</small>
-                        </span>
-                    </button>
-                    <button type="button" class="fb-export-item" @onclick="ExportSvgAsync">
-                        <span class="fb-export-badge is-svg">SVG</span>
-                        <span class="fb-export-text">
-                            <strong>@L["ExportSvgTitle"]</strong>
-                            <small>@L["ExportSvgDesc"]</small>
-                        </span>
-                    </button>
-                    <button type="button" class="fb-export-item" @onclick="ExportPdfAsync">
-                        <span class="fb-export-badge is-pdf">PDF</span>
-                        <span class="fb-export-text">
-                            <strong>@L["ExportPdfTitle"]</strong>
-                            <small>@L["ExportPdfDesc"]</small>
-                        </span>
-                    </button>
-                    <button type="button" class="fb-export-item" @onclick="ExportCsvAsync">
-                        <span class="fb-export-badge is-csv">CSV</span>
-                        <span class="fb-export-text">
-                            <strong>@L["ExportCsvTitle"]</strong>
-                            <small>@L["ExportCsvDesc"]</small>
-                        </span>
-                    </button>
-                </div>
-                <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="() => ShowExportModal = false">@L["Cancel"]</button>
-            </div>
-        </div>
+        <ExportModal OnClose="() => ShowExportModal = false"
+                     OnExportJpeg="ExportJpegAsync"
+                     OnExportPng="ExportPngAsync"
+                     OnExportSvg="ExportSvgAsync"
+                     OnExportPdf="ExportPdfAsync"
+                     OnExportCsv="ExportCsvAsync" />
     }
     }
 
@@ -1225,35 +1051,7 @@
 
     @if (ShowShortcutsModal)
     {
-        <div class="fb-modal-backdrop" @onclick="() => ShowShortcutsModal = false">
-            <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
-                <h3 class="fb-modal-title">@L["ShortcutsTitle"]</h3>
-                <div class="fb-help-section-title">@L["HowToUseTitle"]</div>
-                <ul class="fb-help-tips">
-                    <li>@L["TipClickEdit"]</li>
-                    <li>@L["TipRightClick"]</li>
-                    <li>@L["TipMultiSelect"]</li>
-                    <li>@L["TipPinchZoom"]</li>
-                </ul>
-                <div class="fb-help-section-title">@L["Shortcuts"]</div>
-                <div class="fb-shortcuts-list">
-                    <div class="fb-shortcut-row"><span>@L["Undo"]</span><kbd class="fb-kbd">Ctrl + Z</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["Redo"]</span><kbd class="fb-kbd">Ctrl + Y</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutSave"]</span><kbd class="fb-kbd">Ctrl + S</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutExport"]</span><kbd class="fb-kbd">Ctrl + E</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutZoom"]</span><kbd class="fb-kbd">+ / -</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutReset"]</span><kbd class="fb-kbd">0</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutFocus"]</span><kbd class="fb-kbd">F</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutSidebar"]</span><kbd class="fb-kbd">B</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutNew"]</span><kbd class="fb-kbd">N</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutDelete"]</span><kbd class="fb-kbd">Delete</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutMultiSelect"]</span><kbd class="fb-kbd">Ctrl + Click</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutEscape"]</span><kbd class="fb-kbd">Esc</kbd></div>
-                    <div class="fb-shortcut-row"><span>@L["ShortcutHelp"]</span><kbd class="fb-kbd">?</kbd></div>
-                </div>
-                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowShortcutsModal = false">@L["Close"]</button>
-            </div>
-        </div>
+        <HelpModal OnClose="() => ShowShortcutsModal = false" />
     }
 
     @if (PendingPartnerA is not null && PendingPartnerB is not null && PendingPartnerChildren.Count > 0)
@@ -1289,185 +1087,19 @@
 
     @if (ShowLegendModal)
     {
-        <div class="fb-modal-backdrop" @onclick="() => ShowLegendModal = false">
-            <div class="fb-modal fb-legend-modal" @onclick:stopPropagation="true">
-                <h3 class="fb-modal-title">@L["LegendTitle"]</h3>
-                <div class="fb-legend-modal-list">
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#2c3646" stroke-width="3" /></svg>
-                        <span>@L["LegendBioMarried"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="18" aria-hidden="true">
-                            <line x1="0" y1="9" x2="72" y2="9" stroke="#8e3b3b" stroke-width="3" stroke-dasharray="8 5" />
-                            <line x1="31" y1="16" x2="35" y2="2" stroke="#8e3b3b" stroke-width="2.5" />
-                            <line x1="37" y1="16" x2="41" y2="2" stroke="#8e3b3b" stroke-width="2.5" />
-                        </svg>
-                        <span>@L["LegendDivorced"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#64748b" stroke-width="3" stroke-dasharray="2 5" /></svg>
-                        <span>@L["LegendWidowed"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#5b6472" stroke-width="2.8" stroke-dasharray="10 5" /></svg>
-                        <span>@L["LegendStep"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#1f7a5c" stroke-width="3.2" stroke-dasharray="4 5" /></svg>
-                        <span>@L["LegendAdopted"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#8c6d3f" stroke-width="3" stroke-dasharray="8 4" /></svg>
-                        <span>@L["LegendCrossGen"]</span>
-                    </div>
-                    <div class="fb-legend-row is-large">
-                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#b33a3a" stroke-width="3.2" stroke-dasharray="9 4" /></svg>
-                        <span>@L["LegendUnusual"]</span>
-                    </div>
-                </div>
-                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowLegendModal = false">@L["Close"]</button>
-            </div>
-        </div>
+        <LegendModal OnClose="() => ShowLegendModal = false" />
     }
 
     @if (ShowChangelogModal)
     {
-        <div class="fb-modal-backdrop" @onclick="() => ShowChangelogModal = false">
-            <div class="fb-modal fb-changelog-modal" @onclick:stopPropagation="true">
-                <h3 class="fb-modal-title">@L["ChangelogTitle"]</h3>
-                <div class="fb-changelog-list">
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.5.3</div>
-                        <ul>
-                            <li>Added circular selection checkboxes on cards when Select mode is active</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.5.2</div>
-                        <ul>
-                            <li>Fixed mobile viewport height (100dvh + safe area padding) so Legend, Support, and sidebar bottom are no longer cropped behind browser toolbars</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.5.1</div>
-                        <ul>
-                            <li>Added Select mode toggle button in dock for tap-to-multi-select on mobile &amp; desktop</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.5.0</div>
-                        <ul>
-                            <li>Grouped context menu (Add relative, More actions)</li>
-                            <li>Illustrator-style Anchor multi-select with Set as anchor</li>
-                            <li>Unlink partners and multi-select Remove all connections</li>
-                            <li>Assign existing children popup when linking partners</li>
-                            <li>Zero-jog parent-child connector lines</li>
-                            <li>Collapsible Line Legend with Enlarge modal &amp; teal Adopted line</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.4.1</div>
-                        <ul>
-                            <li>Smart context menu positioning (flips up/left near viewport edges)</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.4.0</div>
-                        <ul>
-                            <li>Per-person naming tradition with conflict prompts</li>
-                            <li>Collapsible sidebar &amp; responsive mobile layout</li>
-                            <li>Start-screen overwrite confirmation before replacing saved tree</li>
-                            <li>Multi-select (Ctrl+Click / Shift+Click) for 2 or more members</li>
-                            <li>Canvas-only pinch / Ctrl+Scroll zoom (keeps browser zoom free)</li>
-                            <li>Keyboard shortcuts &amp; Help (?) modal</li>
-                            <li>Remove all connections context menu action</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.3.1</div>
-                        <ul>
-                            <li>Fixed PDF / Print export using hidden iframe instead of about:blank</li>
-                            <li>Added About modal &amp; website URL on exports</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.3.0</div>
-                        <ul>
-                            <li>Export support: JPEG, PNG, SVG, PDF / Print, and CSV</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.1.0 – v2.2.2</div>
-                        <ul>
-                            <li>40-step Undo / Redo persisted in localStorage</li>
-                            <li>Start new save/cancel prompt &amp; version label</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v2.0.0</div>
-                        <ul>
-                            <li>Multiple partners, step/adopted parents, and cross-generation routing</li>
-                            <li>Married surnames, naming traditions, and auto-fill surname</li>
-                        </ul>
-                    </div>
-                    <div class="fb-changelog-entry">
-                        <div class="fb-changelog-ver">v1.0.0</div>
-                        <ul>
-                            <li>Initial release: Royal &amp; Modern themes, EN/ID localization, .ftree save/load</li>
-                        </ul>
-                    </div>
-                </div>
-                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowChangelogModal = false">@L["Close"]</button>
-            </div>
-        </div>
+        <ChangelogModal OnClose="() => ShowChangelogModal = false" />
     }
 
     @if (ShowAboutModal)
     {
-        <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
-            <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
-                <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.5.3" alt="Bloodline" />
-                    <div>
-                        <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
-                        <span class="fb-about-ver">
-                            v@(AppVersion) · <button type="button" class="fb-about-trigger fb-about-link" @onclick="() => { ShowAboutModal = false; ShowChangelogModal = true; }">@L["Changelog"]</button>
-                        </span>
-                    </div>
-                </div>
-                <p class="fb-modal-desc fb-about-desc">@L["AboutDesc"]</p>
-                <div class="fb-about-rows">
-                    <div class="fb-about-row">
-                        <span class="fb-about-label">@L["Creator"]</span>
-                        <span class="fb-about-value">Herghys</span>
-                    </div>
-                    <div class="fb-about-row">
-                        <span class="fb-about-label">@L["GitHub"]</span>
-                        <a class="fb-about-value fb-about-link" href="https://github.com/herghys" target="_blank" rel="noopener noreferrer">github.com/herghys</a>
-                    </div>
-                    <div class="fb-about-row">
-                        <span class="fb-about-label">@L["Repository"]</span>
-                        <a class="fb-about-value fb-about-link" href="https://github.com/herghys/Bloodline" target="_blank" rel="noopener noreferrer">github.com/herghys/Bloodline</a>
-                    </div>
-                    <div class="fb-about-row">
-                        <span class="fb-about-label">@L["Website"]</span>
-                        <span class="fb-about-links">
-                            <a class="fb-about-link" href="https://bloodline-herghys.vercel.app" target="_blank" rel="noopener noreferrer">bloodline-herghys.vercel.app</a>
-                            <a class="fb-about-link" href="https://herghys.github.io/Bloodline/" target="_blank" rel="noopener noreferrer">herghys.github.io/Bloodline</a>
-                        </span>
-                    </div>
-                    <div class="fb-about-row">
-                        <span class="fb-about-label">@L["SupportText"]</span>
-                        <span class="fb-about-links">
-                            <a class="fb-about-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">@L["BuyMeACoffee"]</a>
-                            <a class="fb-about-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">@L["PayPal"]</a>
-                        </span>
-                    </div>
-                </div>
-                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowAboutModal = false">@L["Close"]</button>
-            </div>
-        </div>
+        <AboutModal Version="@AppVersion"
+                    OnClose="() => ShowAboutModal = false"
+                    OnOpenChangelog="() => { ShowAboutModal = false; ShowChangelogModal = true; }" />
     }
 </div>
 
@@ -1483,7 +1115,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.5.3";
+    private const string AppVersion = "3.0.0";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";

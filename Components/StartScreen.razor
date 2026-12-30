@@ -1,0 +1,99 @@
+@using FamilyBuilder.Models
+@inject LocalizationService L
+
+<div class="fb-start">
+    <div class="fb-start-top">
+        <div class="fb-lang-switch" role="group" aria-label="Style">
+            <button class="fb-lang-btn @(CurrentTheme == "royal" ? "is-active" : "")" @onclick='() => OnSetTheme.InvokeAsync("royal")'>Royal</button>
+            <button class="fb-lang-btn @(CurrentTheme == "modern" ? "is-active" : "")" @onclick='() => OnSetTheme.InvokeAsync("modern")'>Modern</button>
+        </div>
+        <div class="fb-lang-switch" role="group" aria-label="Language">
+            <button class="fb-lang-btn @(CurrentLang == "en" ? "is-active" : "")" @onclick='() => OnSetLanguage.InvokeAsync("en")'>EN</button>
+            <button class="fb-lang-btn @(CurrentLang == "id" ? "is-active" : "")" @onclick='() => OnSetLanguage.InvokeAsync("id")'>ID</button>
+        </div>
+    </div>
+
+    <div class="fb-start-card">
+        <div class="fb-start-brand" aria-label="Bloodline">
+            <img class="fb-start-logo" src="favicon.svg?v=@Version" alt="B" />
+            <h1 class="fb-start-title">loodline</h1>
+        </div>
+        <p class="fb-start-sub">@L["StartSubtitle"]</p>
+
+        <label class="fb-field">
+            <span>@L["BloodlineName"]</span>
+            <input value="@NewBloodlineName"
+                   @oninput="(e) => NewBloodlineNameChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+                   @onkeydown="OnKeyDown"
+                   placeholder="@L["BloodlineNamePlaceholder"]" />
+        </label>
+
+        <button class="fb-btn fb-btn-sage fb-btn-block" @onclick="OnStartNew">
+            @L["StartBloodline"]
+        </button>
+
+        <div class="fb-start-or"><span>@L["OrText"]</span></div>
+
+        <div class="fb-start-secondary">
+            @if (CachedTree is not null)
+            {
+                <button class="fb-btn fb-btn-block" @onclick="OnResumeCached">
+                    @L["ContinueSaved", CachedTree.Title]
+                </button>
+            }
+
+            <label class="fb-btn fb-btn-block fb-file-btn fb-center-btn">
+                @L["OpenFile"]
+                <InputFile OnChange="OnOpenFile" accept=".ftree,.json,application/json,application/octet-stream" style="display:none" />
+            </label>
+
+            <button class="fb-link-btn fb-start-sample" @onclick="OnLoadSample">
+                @L["LoadSampleFamily"]
+            </button>
+        </div>
+
+        <div class="fb-support-row">
+            <span>@L["SupportText"]:</span>
+            <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+                    <line x1="6" y1="2" x2="6" y2="4"></line>
+                    <line x1="10" y1="2" x2="10" y2="4"></line>
+                    <line x1="14" y1="2" x2="14" y2="4"></line>
+                </svg>
+                <span>@L["BuyMeACoffee"]</span>
+            </a>
+            <span aria-hidden="true">·</span>
+            <a class="fb-support-link" href="https://www.paypal.com/paypalme/herghys" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.77.77 0 0 1 .757-.629h6.72c2.257 0 3.84.462 4.706 1.372.813.854 1.078 2.09.788 3.675-.023.128-.052.26-.086.395-.59 2.976-2.36 4.496-5.263 4.52l-1.565.013a.77.77 0 0 0-.76.647l-.72 4.56a.641.641 0 0 1-.633.54H7.076v-.476z"/>
+                </svg>
+                <span>@L["PayPal"]</span>
+            </a>
+        </div>
+        <div class="fb-version">
+            <button type="button" class="fb-about-trigger" @onclick="OnOpenAbout">@L["About"]</button>
+            <span aria-hidden="true"> · </span>
+            <button type="button" class="fb-about-trigger" @onclick="OnOpenChangelog">v@(Version)</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Version { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string CurrentTheme { get; set; } = "royal";
+    [Parameter, EditorRequired] public string CurrentLang { get; set; } = "en";
+    [Parameter] public string NewBloodlineName { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> NewBloodlineNameChanged { get; set; }
+    [Parameter] public FamilyTreeData? CachedTree { get; set; }
+    [Parameter] public EventCallback<string> OnSetTheme { get; set; }
+    [Parameter] public EventCallback<string> OnSetLanguage { get; set; }
+    [Parameter] public EventCallback<KeyboardEventArgs> OnKeyDown { get; set; }
+    [Parameter] public EventCallback OnStartNew { get; set; }
+    [Parameter] public EventCallback OnResumeCached { get; set; }
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnOpenFile { get; set; }
+    [Parameter] public EventCallback OnLoadSample { get; set; }
+    [Parameter] public EventCallback OnOpenAbout { get; set; }
+    [Parameter] public EventCallback OnOpenChangelog { get; set; }
+}
