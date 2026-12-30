@@ -61,6 +61,7 @@ public class PersonNode
     public string FirstName { get; set; } = "New";
     public string LastName { get; set; } = "Person";
     public string MarriedLastName { get; set; } = string.Empty;
+    public string? NamingTradition { get; set; } // null/empty = tree default, "none", "patriarchal", "matriarchal"
     public Gender Gender { get; set; } = Gender.Male;
     public string BirthDate { get; set; } = string.Empty;
     public string DeathDate { get; set; } = string.Empty;
@@ -78,6 +79,11 @@ public class PersonNode
         ParentTypes != null && ParentTypes.TryGetValue(parentId, out var t)
             ? t
             : ParentRelationType.Biological;
+
+    public string GetEffectiveNamingTradition(string? globalDefault) =>
+        string.IsNullOrWhiteSpace(NamingTradition)
+            ? (string.IsNullOrWhiteSpace(globalDefault) ? "none" : globalDefault)
+            : NamingTradition;
 
     // Legacy single-spouse & birth-surname properties kept for backward-compatible JSON/.ftree import.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

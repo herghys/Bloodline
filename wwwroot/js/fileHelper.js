@@ -43,22 +43,71 @@ window.familyTreeInterop = {
     reloadPage: function () {
         location.reload();
     },
+    isMobileViewport: function () {
+        return window.innerWidth <= 768;
+    },
     registerUndoRedo: function (dotNetRef) {
         if (window._bloodlineUndoHandler) {
             window.removeEventListener("keydown", window._bloodlineUndoHandler);
         }
         window._bloodlineUndoHandler = function (e) {
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
-            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-            if (!(e.ctrlKey || e.metaKey)) return;
-
+            const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+            const mod = e.ctrlKey || e.metaKey;
             const key = e.key.toLowerCase();
-            if (key === "z" && !e.shiftKey) {
+
+            // Always intercept Ctrl/Cmd+S so browser doesn't open Save Page dialog.
+            if (mod && key === "s") {
                 e.preventDefault();
-                dotNetRef.invokeMethodAsync("OnUndoShortcut");
-            } else if (key === "y" || (key === "z" && e.shiftKey)) {
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "save");
+                return;
+            }
+
+            if (e.key === "Escape") {
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "escape");
+                return;
+            }
+
+            if (inInput) return;
+
+            if (mod) {
+                if (key === "z" && !e.shiftKey) {
+                    e.preventDefault();
+                    dotNetRef.invokeMethodAsync("OnUndoShortcut");
+                } else if (key === "y" || (key === "z" && e.shiftKey)) {
+                    e.preventDefault();
+                    dotNetRef.invokeMethodAsync("OnRedoShortcut");
+                } else if (key === "e") {
+                    e.preventDefault();
+                    dotNetRef.invokeMethodAsync("OnShortcutAction", "export");
+                }
+                return;
+            }
+
+            if (key === "f") {
                 e.preventDefault();
-                dotNetRef.invokeMethodAsync("OnRedoShortcut");
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "focus");
+            } else if (key === "b") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "sidebar");
+            } else if (key === "n") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "new");
+            } else if (e.key === "+" || e.key === "=") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnCanvasZoomStep", 1);
+            } else if (e.key === "-" || e.key === "_") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnCanvasZoomStep", -1);
+            } else if (e.key === "0") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnCanvasZoomReset");
+            } else if (e.key === "Delete" || e.key === "Backspace") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "delete");
+            } else if (e.key === "?") {
+                e.preventDefault();
+                dotNetRef.invokeMethodAsync("OnShortcutAction", "help");
             }
         };
         window.addEventListener("keydown", window._bloodlineUndoHandler);
@@ -67,6 +116,68 @@ window.familyTreeInterop = {
         if (window._bloodlineUndoHandler) {
             window.removeEventListener("keydown", window._bloodlineUndoHandler);
             window._bloodlineUndoHandler = null;
+        }
+    },
+    registerCanvasZoom: function (dotNetRef) {
+        if (window._bloodlineZoomCleanup) {
+            window._bloodlineZoomCleanup();
+        }
+
+        const onWheel = (e) => {
+            if (!(e.ctrlKey || e.metaKey)) return;
+            if (!e.target || !e.target.closest(".fb-canvas")) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.08 : -0.08;
+            dotNetRef.invokeMethodAsync("OnCanvasZoomDelta", delta);
+        };
+
+        let lastPinchDist = null;
+        const getTouchDist = (touches) => {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.hypot(dx, dy);
+        };
+
+        const onTouchStart = (e) => {
+            if (e.touches.length === 2 && e.target.closest(".fb-canvas")) {
+                lastPinchDist = getTouchDist(e.touches);
+            }
+        };
+
+        const onTouchMove = (e) => {
+            if (e.touches.length === 2 && e.target.closest(".fb-canvas")) {
+                e.preventDefault();
+                const dist = getTouchDist(e.touches);
+                if (lastPinchDist && lastPinchDist > 10) {
+                    const ratio = dist / lastPinchDist;
+                    dotNetRef.invokeMethodAsync("OnCanvasPinchScale", ratio);
+                }
+                lastPinchDist = dist;
+            }
+        };
+
+        const onTouchEnd = (e) => {
+            if (e.touches.length < 2) {
+                lastPinchDist = null;
+            }
+        };
+
+        window.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("touchstart", onTouchStart, { passive: true });
+        window.addEventListener("touchmove", onTouchMove, { passive: false });
+        window.addEventListener("touchend", onTouchEnd, { passive: true });
+
+        window._bloodlineZoomCleanup = () => {
+            window.removeEventListener("wheel", onWheel);
+            window.removeEventListener("touchstart", onTouchStart);
+            window.removeEventListener("touchmove", onTouchMove);
+            window.removeEventListener("touchend", onTouchEnd);
+            window._bloodlineZoomCleanup = null;
+        };
+    },
+    unregisterCanvasZoom: function () {
+        if (window._bloodlineZoomCleanup) {
+            window._bloodlineZoomCleanup();
         }
     },
     downloadText: function (filename, content, mimeType) {

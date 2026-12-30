@@ -113,6 +113,17 @@
   <data name="AddAsParent" xml:space="preserve"><value>Add as parent</value></data>
   <data name="AddAsChild" xml:space="preserve"><value>Add as child</value></data>
   <data name="AddAsSibling" xml:space="preserve"><value>Add as sibling</value></data>
+  <data name="MakePairPartner" xml:space="preserve"><value>Make {0} &amp; {1} partners</value></data>
+  <data name="MakeAsParentOf" xml:space="preserve"><value>Make {0} {1}'s parent</value></data>
+  <data name="MakePairSibling" xml:space="preserve"><value>Make {0} &amp; {1} siblings</value></data>
+  <data name="SelectAsSecond" xml:space="preserve"><value>Select as 2nd member</value></data>
+  <data name="AddToSelection" xml:space="preserve"><value>Add to selection</value></data>
+  <data name="RemoveFromSelection" xml:space="preserve"><value>Remove from selection</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} members selected</value></data>
+  <data name="DeleteSelectedCount" xml:space="preserve"><value>Delete selected ({0})</value></data>
+  <data name="MakeAllSiblings" xml:space="preserve"><value>Make all siblings</value></data>
+  <data name="MakeParentOfSelected" xml:space="preserve"><value>Make {0} parent of selected ({1})</value></data>
   <data name="SelectMember" xml:space="preserve"><value>Select member</value></data>
 
   <data name="StartSubtitle" xml:space="preserve"><value>Name your bloodline to begin, or continue from a saved record.</value></data>
@@ -126,6 +137,8 @@
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
   <data name="NamingTradition" xml:space="preserve"><value>Naming tradition</value></data>
+  <data name="DefaultNamingTradition" xml:space="preserve"><value>Default naming tradition</value></data>
+  <data name="TraditionInherit" xml:space="preserve"><value>Default ({0})</value></data>
   <data name="TraditionNone" xml:space="preserve"><value>Custom (no default)</value></data>
   <data name="TraditionNoneShort" xml:space="preserve"><value>Custom</value></data>
   <data name="TraditionPatriarchal" xml:space="preserve"><value>Patriarchal</value></data>
@@ -140,9 +153,14 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="StartNewConfirmTitle" xml:space="preserve"><value>Leave current bloodline?</value></data>
   <data name="StartNewConfirmDesc" xml:space="preserve"><value>Download your bloodline as a .ftree file before starting new, or leave without saving.</value></data>
+  <data name="ReplaceSavedTitle" xml:space="preserve"><value>Replace saved bloodline?</value></data>
+  <data name="ReplaceSavedDesc" xml:space="preserve"><value>"{0}" already has {1} members saved. Download it as a .ftree file before starting a new one, or replace it without saving.</value></data>
+  <data name="ReplaceWithoutSaving" xml:space="preserve"><value>Replace without saving</value></data>
   <data name="SaveAndLeave" xml:space="preserve"><value>Save &amp; start new</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Don't save</value></data>
   <data name="AutoFillSurname" xml:space="preserve"><value>Auto-fill surname</value></data>
+  <data name="RemoveAllConnections" xml:space="preserve"><value>Remove all connections</value></data>
+  <data name="MsgConnectionsRemoved" xml:space="preserve"><value>Removed all connections for {0}.</value></data>
   <data name="MsgSurnameFilled" xml:space="preserve"><value>Updated surname for {0}.</value></data>
   <data name="MsgNoSurnameSource" xml:space="preserve"><value>No parent or partner surname found to fill from.</value></data>
   <data name="MsgImpossiblePartner" xml:space="preserve"><value>Impossible: cannot link a direct parent/child as partners.</value></data>
@@ -174,4 +192,23 @@
   <data name="Repository" xml:space="preserve"><value>Repository</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
+
+  <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="ShortcutsTitle" xml:space="preserve"><value>Help &amp; Shortcuts</value></data>
+  <data name="HowToUseTitle" xml:space="preserve"><value>How to use</value></data>
+  <data name="TipClickEdit" xml:space="preserve"><value>Click any card to edit details, portrait, country flag, or naming tradition in the left panel.</value></data>
+  <data name="TipRightClick" xml:space="preserve"><value>Right-click a card to add parents, partners, children, siblings, or auto-fill surnames.</value></data>
+  <data name="TipMultiSelect" xml:space="preserve"><value>Use Ctrl+Click (or Shift+Click) to select 2 or more members for pairing or bulk actions.</value></data>
+  <data name="TipPinchZoom" xml:space="preserve"><value>Drag the background to pan. Pinch or Ctrl+Scroll over the canvas to zoom.</value></data>
+  <data name="ShortcutZoom" xml:space="preserve"><value>Zoom in / out</value></data>
+  <data name="ShortcutReset" xml:space="preserve"><value>Reset view</value></data>
+  <data name="ShortcutFocus" xml:space="preserve"><value>Focus selected member</value></data>
+  <data name="ShortcutSidebar" xml:space="preserve"><value>Toggle left panel</value></data>
+  <data name="ShortcutNew" xml:space="preserve"><value>New member</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Save .ftree file</value></data>
+  <data name="ShortcutExport" xml:space="preserve"><value>Export</value></data>
+  <data name="ShortcutDelete" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="ShortcutMultiSelect" xml:space="preserve"><value>Select 2nd member</value></data>
+  <data name="ShortcutEscape" xml:space="preserve"><value>Close modal / menu</value></data>
+  <data name="ShortcutHelp" xml:space="preserve"><value>Show shortcuts</value></data>
 </root>

@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.3.1" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.4.0" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -97,8 +97,19 @@
     {
     <header class="fb-topbar">
         <div class="fb-topbar-left">
+            <button type="button"
+                    class="fb-sidebar-toggle"
+                    @onclick="() => IsSidebarOpen = !IsSidebarOpen"
+                    aria-label="Toggle panel"
+                    aria-expanded="@IsSidebarOpen"
+                    title="Toggle panel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
+                </svg>
+            </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.3.1" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.4.0" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -112,7 +123,7 @@
             <span class="fb-member-count">@Tree.People.Count @(Tree.People.Count == 1 ? L["MemberSingular"] : L["MemberPlural"])</span>
             <button type="button"
                     class="fb-tradition-badge"
-                    title="@L["NamingTradition"]"
+                    title="@L["DefaultNamingTradition"]"
                     @onclick="CycleNamingTraditionAsync">
                 @(Tree.Settings.NamingTradition switch
                 {
@@ -135,15 +146,22 @@
     </header>
 
     <div class="fb-body">
-        <aside class="fb-sidebar">
+        @if (IsSidebarOpen)
+        {
+            <div class="fb-sidebar-backdrop" @onclick="() => IsSidebarOpen = false"></div>
+        }
+        <aside class="fb-sidebar @(IsSidebarOpen ? "is-open" : "is-collapsed")">
             <div class="fb-panel-head">
                 <span class="fb-panel-title">
                     @(SelectedPerson is null ? L["NewMember"] : SelectedPerson.FullName)
                 </span>
-                @if (SelectedPerson is not null)
-                {
-                    <button class="fb-panel-link" @onclick="SwitchToNewMode">@L["AddNewMember"]</button>
-                }
+                <div class="fb-panel-head-actions">
+                    @if (SelectedPerson is not null)
+                    {
+                        <button class="fb-panel-link" @onclick="SwitchToNewMode">@L["AddNewMember"]</button>
+                    }
+                    <button type="button" class="fb-panel-close" @onclick="() => IsSidebarOpen = false" aria-label="@L["Close"]" title="@L["Close"]">×</button>
+                </div>
             </div>
 
             <div class="fb-sidebar-scroll">
@@ -354,6 +372,16 @@
                             @L["AutoFillSurname"]
                         </button>
 
+                        <label class="fb-field">
+                            <span>@L["NamingTradition"]</span>
+                            <select value="@(SelectedPerson.NamingTradition ?? string.Empty)" @onchange="OnSelectedTraditionChangedAsync">
+                                <option value="">@L["TraditionInherit", GetTraditionLabel(Tree.Settings.NamingTradition)]</option>
+                                <option value="none">@L["TraditionNone"]</option>
+                                <option value="patriarchal">@L["TraditionPatriarchal"]</option>
+                                <option value="matriarchal">@L["TraditionMatriarchal"]</option>
+                            </select>
+                        </label>
+
                         <div class="fb-field">
                             <span>@L["Gender"]</span>
                             <div class="fb-seg">
@@ -547,7 +575,7 @@
                             </select>
                         </label>
                         <label class="fb-setting-select">
-                            <span>@L["NamingTradition"]</span>
+                            <span>@L["DefaultNamingTradition"]</span>
                             <select @bind="Tree.Settings.NamingTradition" @bind:after="OnTreeChangedAsync">
                                 <option value="none">@L["TraditionNone"]</option>
                                 <option value="patriarchal">@L["TraditionPatriarchal"]</option>
@@ -638,6 +666,14 @@
                 <span class="fb-tool-sep"></span>
                 <button class="fb-tool-btn" @onclick="LoadSample">@L["Sample"]</button>
                 <button class="fb-tool-btn" @onclick="ResetTree">@L["Clear"]</button>
+                <span class="fb-tool-sep"></span>
+                <button type="button" class="fb-tool-btn fb-tool-icon" @onclick="() => ShowShortcutsModal = true" title="@($"{L["ShortcutsTitle"]} (?)")" aria-label="@L["ShortcutsTitle"]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </button>
             </div>
 
             @if (Tree.People.Count == 0)
@@ -697,12 +733,13 @@
                     {
                         var person = node.Person;
                         var isSelected = SelectedId == person.Id;
+                        var isSecondary = MultiSelectedIds.Contains(person.Id) && !isSelected;
                         var hasBio = !string.IsNullOrWhiteSpace(person.Notes);
                         var isBioExpanded = hasBio && ExpandedBioIds.Contains(person.Id);
 
-                        <div class="fb-card @(isSelected ? "is-selected" : "") @(isBioExpanded ? "is-expanded" : "")"
+                        <div class="fb-card @(isSelected ? "is-selected" : "") @(isSecondary ? "is-selected-secondary" : "") @(isBioExpanded ? "is-expanded" : "")"
                              style="@($"left:{Fmt(node.X)}px;top:{Fmt(node.Y)}px;width:{Fmt(Layout.CardWidth)}px;min-height:{Fmt(Layout.CardHeight)}px;")"
-                             @onclick="() => { CloseContextMenu(); SelectPerson(person.Id); }"
+                             @onclick="(e) => { CloseContextMenu(); HandleCardClick(person.Id, e); }"
                              @onclick:stopPropagation="true"
                              @oncontextmenu="(e) => OpenContextMenu(e, person.Id)"
                              @oncontextmenu:preventDefault="true"
@@ -790,33 +827,79 @@
                      @onpointerdown:stopPropagation="true"
                      @oncontextmenu:preventDefault="true">
 
-                    @if (SelectedPerson is not null && SelectedPerson.Id != ContextTarget.Id)
+                    @{
+                        var multiList = Tree.People.Where(p => MultiSelectedIds.Contains(p.Id)).ToList();
+                        PersonNode? pairA = null;
+                        PersonNode? pairB = null;
+                        if (multiList.Count == 2)
+                        {
+                            pairA = multiList[0];
+                            pairB = multiList[1];
+                        }
+                        else if (multiList.Count <= 1 && SelectedPerson is not null && SelectedPerson.Id != ContextTarget.Id)
+                        {
+                            pairA = SelectedPerson;
+                            pairB = ContextTarget;
+                        }
+                    }
+
+                    @if (multiList.Count >= 3)
                     {
-                        <div class="fb-ctx-head">@SelectedPerson.FullName → @ContextTarget.FullName</div>
+                        <div class="fb-ctx-head">@L["SelectedCount", multiList.Count]</div>
+                        @if (!MultiSelectedIds.Contains(ContextTarget.Id))
+                        {
+                            <button class="fb-ctx-item" @onclick="() => MakeParentOfSelectedAsync(ContextTarget)">
+                                @L["MakeParentOfSelected", ShortName(ContextTarget), multiList.Count]
+                            </button>
+                        }
+                        <button class="fb-ctx-item" @onclick="() => MakeMultiSiblingsAsync(multiList)">
+                            @L["MakeAllSiblings"]
+                        </button>
+                        <button class="fb-ctx-item" @onclick="() => { ClearMultiSelection(); CloseContextMenu(); }">
+                            @L["ClearSelection"]
+                        </button>
+                        <button class="fb-ctx-item is-danger" @onclick="() => DeleteMultiSelectedAsync()">
+                            @L["DeleteSelectedCount", multiList.Count]
+                        </button>
+                        <div class="fb-ctx-sep"></div>
+                    }
+                    else if (pairA is not null && pairB is not null)
+                    {
+                        var nameA = ShortName(pairA);
+                        var nameB = ShortName(pairB);
+                        <div class="fb-ctx-head">@nameA ↔ @nameB</div>
                         <button class="fb-ctx-item"
-                                disabled="@(SelectedPerson.Partners.Any(x => x.PartnerId == ContextTarget.Id))"
-                                @onclick="() => LinkSelectedAsPartnerAsync(ContextTarget)">
-                            @L["AddAsPartner"]
+                                disabled="@(pairA.Partners.Any(x => x.PartnerId == pairB.Id))"
+                                @onclick="() => LinkPairAsPartnerAsync(pairA, pairB)">
+                            @L["MakePairPartner", nameA, nameB]
                         </button>
                         <button class="fb-ctx-item"
-                                disabled="@(ContextTarget.ParentIds.Contains(SelectedPerson.Id))"
-                                @onclick="() => LinkSelectedAsParentAsync(ContextTarget)">
-                            @L["AddAsParent"]
+                                disabled="@(pairB.ParentIds.Contains(pairA.Id))"
+                                @onclick="() => LinkPairAsParentAsync(pairA, pairB)">
+                            @L["MakeAsParentOf", nameA, nameB]
                         </button>
                         <button class="fb-ctx-item"
-                                disabled="@(SelectedPerson.ParentIds.Contains(ContextTarget.Id))"
-                                @onclick="() => LinkSelectedAsChildAsync(ContextTarget)">
-                            @L["AddAsChild"]
+                                disabled="@(pairA.ParentIds.Contains(pairB.Id))"
+                                @onclick="() => LinkPairAsParentAsync(pairB, pairA)">
+                            @L["MakeAsParentOf", nameB, nameA]
                         </button>
                         <button class="fb-ctx-item"
-                                @onclick="() => LinkSelectedAsSiblingAsync(ContextTarget)">
-                            @L["AddAsSibling"]
+                                @onclick="() => LinkPairAsSiblingAsync(pairA, pairB)">
+                            @L["MakePairSibling", nameA, nameB]
                         </button>
                         <div class="fb-ctx-sep"></div>
                     }
                     else
                     {
                         <div class="fb-ctx-head">@ContextTarget.FullName</div>
+                    }
+
+                    @if (SelectedPerson is not null && SelectedPerson.Id != ContextTarget.Id)
+                    {
+                        var inMulti = MultiSelectedIds.Contains(ContextTarget.Id);
+                        <button class="fb-ctx-item" @onclick="() => { ToggleMultiSelect(ContextTarget.Id); CloseContextMenu(); }">
+                            @(inMulti ? L["RemoveFromSelection"] : L["AddToSelection"])
+                        </button>
                     }
 
                     <button class="fb-ctx-item" @onclick="() => { SelectPerson(ContextTarget.Id); FocusPerson(ContextTarget.Id); CloseContextMenu(); }">
@@ -841,6 +924,9 @@
                         @L["AutoFillSurname"]
                     </button>
                     <div class="fb-ctx-sep"></div>
+                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await RemoveAllConnectionsAsync(t); }">
+                        @L["RemoveAllConnections"]
+                    </button>
                     <button class="fb-ctx-item is-danger" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await DeletePersonByIdAsync(t.Id); }">
                         @L["DeletePerson"]
                     </button>
@@ -865,6 +951,8 @@
                     </svg>
                     <span>@L["PayPal"]</span>
                 </a>
+                <span aria-hidden="true">·</span>
+                <button type="button" class="fb-support-link fb-about-trigger" @onclick="() => ShowShortcutsModal = true">@L["Shortcuts"]</button>
                 <span aria-hidden="true">·</span>
                 <button type="button" class="fb-support-link fb-about-trigger" @onclick="() => ShowAboutModal = true">@L["About"]</button>
                 <span aria-hidden="true">·</span>
@@ -969,12 +1057,64 @@
     }
     }
 
+    @if (ShowReplaceSavedPrompt && CachedTree is not null)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowReplaceSavedPrompt = false">
+            <div class="fb-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["ReplaceSavedTitle"]</h3>
+                <p class="fb-modal-desc">@L["ReplaceSavedDesc", CachedTree.Title, CachedTree.People.Count]</p>
+                <div class="fb-modal-choices">
+                    <button type="button" class="fb-btn fb-btn-sage fb-btn-block" @onclick="SaveCachedAndStartNewAsync">
+                        @L["SaveAndLeave"]
+                    </button>
+                    <button type="button" class="fb-btn fb-btn-danger fb-btn-block" @onclick="ConfirmReplaceAndStartNewAsync">
+                        @L["ReplaceWithoutSaving"]
+                    </button>
+                </div>
+                <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="() => ShowReplaceSavedPrompt = false">@L["Cancel"]</button>
+            </div>
+        </div>
+    }
+
+    @if (ShowShortcutsModal)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowShortcutsModal = false">
+            <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["ShortcutsTitle"]</h3>
+                <div class="fb-help-section-title">@L["HowToUseTitle"]</div>
+                <ul class="fb-help-tips">
+                    <li>@L["TipClickEdit"]</li>
+                    <li>@L["TipRightClick"]</li>
+                    <li>@L["TipMultiSelect"]</li>
+                    <li>@L["TipPinchZoom"]</li>
+                </ul>
+                <div class="fb-help-section-title">@L["Shortcuts"]</div>
+                <div class="fb-shortcuts-list">
+                    <div class="fb-shortcut-row"><span>@L["Undo"]</span><kbd class="fb-kbd">Ctrl + Z</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["Redo"]</span><kbd class="fb-kbd">Ctrl + Y</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutSave"]</span><kbd class="fb-kbd">Ctrl + S</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutExport"]</span><kbd class="fb-kbd">Ctrl + E</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutZoom"]</span><kbd class="fb-kbd">+ / -</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutReset"]</span><kbd class="fb-kbd">0</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutFocus"]</span><kbd class="fb-kbd">F</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutSidebar"]</span><kbd class="fb-kbd">B</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutNew"]</span><kbd class="fb-kbd">N</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutDelete"]</span><kbd class="fb-kbd">Delete</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutMultiSelect"]</span><kbd class="fb-kbd">Ctrl + Click</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutEscape"]</span><kbd class="fb-kbd">Esc</kbd></div>
+                    <div class="fb-shortcut-row"><span>@L["ShortcutHelp"]</span><kbd class="fb-kbd">?</kbd></div>
+                </div>
+                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowShortcutsModal = false">@L["Close"]</button>
+            </div>
+        </div>
+    }
+
     @if (ShowAboutModal)
     {
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
             <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
                 <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.3.1" alt="Bloodline" />
+                    <img class="fb-about-logo" src="favicon.svg?v=2.4.0" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
                         <span class="fb-about-ver">v@(AppVersion)</span>
@@ -1027,7 +1167,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.3.1";
+    private const string AppVersion = "2.4.0";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
@@ -1047,8 +1187,10 @@
     private FamilyTreeData? CachedTree { get; set; }
     private TreeLayoutResult Layout { get; set; } = new();
     private bool ShowStartScreen { get; set; } = true;
+    private bool IsSidebarOpen { get; set; } = true;
     private string NewBloodlineName { get; set; } = string.Empty;
     private string? SelectedId { get; set; }
+    private HashSet<string> MultiSelectedIds { get; } = new();
     private HashSet<string> ExpandedBioIds { get; } = new();
     private string CurrentLang => L.CurrentLang;
     private string CurrentTheme { get; set; } = "royal";
@@ -1071,8 +1213,10 @@
     private bool ShowSelectedCountryMenu { get; set; }
     private bool ShowSettingsPopover { get; set; }
     private bool ShowStartNewPrompt { get; set; }
+    private bool ShowReplaceSavedPrompt { get; set; }
     private bool ShowExportModal { get; set; }
     private bool ShowAboutModal { get; set; }
+    private bool ShowShortcutsModal { get; set; }
     private int PartnerSelectKey { get; set; }
     private int ParentSelectKey { get; set; }
 
@@ -1093,6 +1237,9 @@
     private PersonNode? SelectedPerson =>
         string.IsNullOrEmpty(SelectedId) ? null : Tree.People.FirstOrDefault(p => p.Id == SelectedId);
 
+    private static string ShortName(PersonNode p) =>
+        !string.IsNullOrWhiteSpace(p.FirstName) ? p.FirstName.Trim() : p.FullName;
+
     private IEnumerable<string> ExistingRealms =>
         Tree.People
             .Select(p => p.Country.Trim())
@@ -1102,6 +1249,15 @@
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            var isMobile = await JS.InvokeAsync<bool>("familyTreeInterop.isMobileViewport");
+            if (isMobile) IsSidebarOpen = false;
+        }
+        catch
+        {
+        }
+
         try
         {
             var savedTheme = await JS.InvokeAsync<string?>("familyTreeInterop.loadLocal", ThemeStorageKey);
@@ -1163,6 +1319,7 @@
         {
             _undoDotNetRef ??= DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("familyTreeInterop.registerUndoRedo", _undoDotNetRef);
+            await JS.InvokeVoidAsync("familyTreeInterop.registerCanvasZoom", _undoDotNetRef);
         }
         catch (JSException)
         {
@@ -1215,6 +1372,86 @@
     {
         if (ShowStartScreen) return;
         await RedoAsync();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnShortcutAction(string action)
+    {
+        if (action == "escape")
+        {
+            ShowAboutModal = false;
+            ShowShortcutsModal = false;
+            ShowExportModal = false;
+            ShowStartNewPrompt = false;
+            ShowReplaceSavedPrompt = false;
+            ShowSettingsPopover = false;
+            ContextTargetId = null;
+            ClearMultiSelection();
+            StateHasChanged();
+            return;
+        }
+
+        if (ShowStartScreen) return;
+
+        switch (action)
+        {
+            case "save":
+                if (Tree.People.Count > 0) await SaveJsonAsync();
+                break;
+            case "export":
+                if (Tree.People.Count > 0) ShowExportModal = true;
+                break;
+            case "focus":
+                FocusSelectionOrTree();
+                break;
+            case "sidebar":
+                IsSidebarOpen = !IsSidebarOpen;
+                break;
+            case "new":
+                SwitchToNewMode();
+                break;
+            case "delete":
+                if (MultiSelectedIds.Count > 1) await DeleteMultiSelectedAsync();
+                else if (SelectedPerson is not null) await DeleteSelectedAsync();
+                break;
+            case "help":
+                ShowShortcutsModal = !ShowShortcutsModal;
+                break;
+        }
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnCanvasZoomDelta(double delta)
+    {
+        if (ShowStartScreen) return;
+        Zoom = Math.Clamp(Math.Round(Zoom + delta, 2), 0.4, 2.0);
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnCanvasZoomStep(int direction)
+    {
+        if (ShowStartScreen) return;
+        if (direction > 0) ZoomIn();
+        else ZoomOut();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnCanvasZoomReset()
+    {
+        if (ShowStartScreen) return;
+        ResetView();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnCanvasPinchScale(double ratio)
+    {
+        if (ShowStartScreen || double.IsNaN(ratio) || ratio <= 0) return;
+        Zoom = Math.Clamp(Math.Round(Zoom * ratio, 3), 0.4, 2.0);
         StateHasChanged();
     }
 
@@ -1324,8 +1561,31 @@
         await SaveHistoryAsync();
     }
 
-    private async Task StartNewBloodlineAsync()
+    private Task StartNewBloodlineAsync()
     {
+        if (CachedTree is not null && CachedTree.People.Count > 0)
+        {
+            ShowReplaceSavedPrompt = true;
+            return Task.CompletedTask;
+        }
+        return ConfirmReplaceAndStartNewAsync();
+    }
+
+    private async Task SaveCachedAndStartNewAsync()
+    {
+        if (CachedTree is not null)
+        {
+            var prevTree = Tree;
+            Tree = CachedTree;
+            await SaveJsonAsync();
+            Tree = prevTree;
+        }
+        await ConfirmReplaceAndStartNewAsync();
+    }
+
+    private async Task ConfirmReplaceAndStartNewAsync()
+    {
+        ShowReplaceSavedPrompt = false;
         var name = string.IsNullOrWhiteSpace(NewBloodlineName)
             ? L["BloodlineNamePlaceholder"].Replace("e.g. ", "").Replace("mis. ", "")
             : NewBloodlineName.Trim();
@@ -1416,6 +1676,7 @@
 
     private void SwitchToNewMode()
     {
+        IsSidebarOpen = true;
         SelectedId = null;
         Draft = NewDraft();
         DraftParentId = string.Empty;
@@ -1455,9 +1716,47 @@
         }
     }
 
+    private void HandleCardClick(string id, MouseEventArgs e)
+    {
+        if (e.CtrlKey || e.ShiftKey || e.MetaKey)
+        {
+            ToggleMultiSelect(id);
+            return;
+        }
+        SelectPerson(id);
+    }
+
+    private void ToggleMultiSelect(string id)
+    {
+        if (!MultiSelectedIds.Add(id))
+        {
+            MultiSelectedIds.Remove(id);
+            if (SelectedId == id)
+            {
+                SelectedId = MultiSelectedIds.FirstOrDefault();
+            }
+        }
+        else if (string.IsNullOrEmpty(SelectedId))
+        {
+            SelectedId = id;
+        }
+        _ = SaveSessionAsync();
+    }
+
+    private void ClearMultiSelection()
+    {
+        MultiSelectedIds.Clear();
+        if (!string.IsNullOrEmpty(SelectedId))
+        {
+            MultiSelectedIds.Add(SelectedId);
+        }
+    }
+
     private void SelectPerson(string id)
     {
         SelectedId = id;
+        MultiSelectedIds.Clear();
+        MultiSelectedIds.Add(id);
         _ = SaveSessionAsync();
     }
 
@@ -1472,8 +1771,9 @@
     private void OpenContextMenu(MouseEventArgs e, string targetId)
     {
         ContextTargetId = targetId;
-        // Offset from viewport to canvas area (sidebar 296px, header 56px).
-        ContextX = Math.Max(8, e.ClientX - 296);
+        // Offset from viewport to canvas area (sidebar 296px when open, header 56px).
+        var sidebarOffset = IsSidebarOpen ? 296 : 0;
+        ContextX = Math.Max(8, e.ClientX - sidebarOffset);
         ContextY = Math.Max(8, e.ClientY - 56);
     }
 
@@ -1483,66 +1783,112 @@
         ShowSettingsPopover = false;
     }
 
-    private async Task LinkSelectedAsPartnerAsync(PersonNode target)
+    private async Task LinkPairAsPartnerAsync(PersonNode a, PersonNode b)
     {
-        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
+        if (a.Id == b.Id) return;
         if (!Tree.Settings.AllowUnrestrictedLinks
-            && (TreeService.IsAncestor(Tree, SelectedPerson.Id, target.Id)
-                || TreeService.IsAncestor(Tree, target.Id, SelectedPerson.Id)))
+            && (TreeService.IsAncestor(Tree, a.Id, b.Id)
+                || TreeService.IsAncestor(Tree, b.Id, a.Id)))
         {
             CloseContextMenu();
             ShowStatus(L["MsgImpossiblePartner"], isError: true);
             return;
         }
-        TreeService.LinkPartner(Tree, SelectedPerson, target.Id, RelationshipStatus.Married);
+        TreeService.LinkPartner(Tree, a, b.Id, RelationshipStatus.Married);
         CloseContextMenu();
         await OnTreeChangedAsync();
-        ShowStatus($"{SelectedPerson.FullName} & {target.FullName}");
+        ShowStatus($"{a.FullName} & {b.FullName}");
     }
 
-    private async Task LinkSelectedAsParentAsync(PersonNode target)
+    private async Task LinkPairAsParentAsync(PersonNode parent, PersonNode child)
     {
-        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
-        if (TreeService.IsAncestor(Tree, target.Id, SelectedPerson.Id))
+        if (parent.Id == child.Id) return;
+        if (TreeService.IsAncestor(Tree, child.Id, parent.Id))
         {
             CloseContextMenu();
             ShowStatus(L["MsgImpossibleCycle"], isError: true);
             return;
         }
-        if (!target.ParentIds.Contains(SelectedPerson.Id))
+        if (!child.ParentIds.Contains(parent.Id))
         {
-            target.ParentIds.Add(SelectedPerson.Id);
+            child.ParentIds.Add(parent.Id);
             CloseContextMenu();
             await OnTreeChangedAsync();
-            ShowStatus($"{SelectedPerson.FullName} → {target.FullName}");
+            ShowStatus($"{parent.FullName} → {child.FullName}");
         }
     }
 
-    private async Task LinkSelectedAsChildAsync(PersonNode target)
+    private async Task LinkPairAsSiblingAsync(PersonNode a, PersonNode b)
     {
-        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
-        if (TreeService.IsAncestor(Tree, SelectedPerson.Id, target.Id))
-        {
-            CloseContextMenu();
-            ShowStatus(L["MsgImpossibleCycle"], isError: true);
-            return;
-        }
-        if (!SelectedPerson.ParentIds.Contains(target.Id))
-        {
-            SelectedPerson.ParentIds.Add(target.Id);
-            CloseContextMenu();
-            await OnTreeChangedAsync();
-            ShowStatus($"{target.FullName} → {SelectedPerson.FullName}");
-        }
-    }
-
-    private async Task LinkSelectedAsSiblingAsync(PersonNode target)
-    {
-        if (SelectedPerson is null || SelectedPerson.Id == target.Id) return;
-        SelectedPerson.ParentIds = new List<string>(target.ParentIds);
+        if (a.Id == b.Id) return;
+        a.ParentIds = new List<string>(b.ParentIds);
         CloseContextMenu();
         await OnTreeChangedAsync();
-        ShowStatus($"{SelectedPerson.FullName} ≈ {target.FullName}");
+        ShowStatus($"{a.FullName} ≈ {b.FullName}");
+    }
+
+    private async Task MakeParentOfSelectedAsync(PersonNode parent)
+    {
+        var count = 0;
+        foreach (var childId in MultiSelectedIds.ToList())
+        {
+            var child = Tree.People.FirstOrDefault(p => p.Id == childId);
+            if (child is null || child.Id == parent.Id) continue;
+            if (TreeService.IsAncestor(Tree, child.Id, parent.Id)) continue;
+            if (!child.ParentIds.Contains(parent.Id))
+            {
+                child.ParentIds.Add(parent.Id);
+                count++;
+            }
+        }
+        CloseContextMenu();
+        if (count > 0)
+        {
+            await OnTreeChangedAsync();
+            ShowStatus($"{parent.FullName} → {count} {L["MemberPlural"]}");
+        }
+        else
+        {
+            ShowStatus(L["MsgImpossibleCycle"], isError: true);
+        }
+    }
+
+    private async Task MakeMultiSiblingsAsync(List<PersonNode> members)
+    {
+        if (members.Count < 2) return;
+        var anchor = members.FirstOrDefault(p => p.Id == SelectedId) ?? members[0];
+        var parentTemplate = new List<string>(anchor.ParentIds);
+        foreach (var m in members)
+        {
+            if (m.Id == anchor.Id) continue;
+            m.ParentIds = new List<string>(parentTemplate);
+        }
+        CloseContextMenu();
+        await OnTreeChangedAsync();
+        ShowStatus(L["SelectedCount", members.Count]);
+    }
+
+    private async Task DeleteMultiSelectedAsync()
+    {
+        var ids = MultiSelectedIds.ToList();
+        if (ids.Count == 0) return;
+        foreach (var id in ids)
+        {
+            ExpandedBioIds.Remove(id);
+            TreeService.DeletePerson(Tree, id);
+        }
+        MultiSelectedIds.Clear();
+        SelectedId = null;
+        CloseContextMenu();
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgRemoved", $"{ids.Count} {L["MemberPlural"]}"]);
+    }
+
+    private async Task RemoveAllConnectionsAsync(PersonNode person)
+    {
+        TreeService.RemoveAllConnections(Tree, person.Id);
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgConnectionsRemoved", person.FullName]);
     }
 
     private async Task DeletePersonByIdAsync(string personId)
@@ -1552,7 +1898,8 @@
         var name = person.FullName;
         ExpandedBioIds.Remove(personId);
         TreeService.DeletePerson(Tree, personId);
-        if (SelectedId == personId) SelectedId = null;
+        MultiSelectedIds.Remove(personId);
+        if (SelectedId == personId) SelectedId = MultiSelectedIds.FirstOrDefault();
         await OnTreeChangedAsync();
         ShowStatus(L["MsgRemoved", name]);
     }
@@ -1791,9 +2138,25 @@
         return choices;
     }
 
+    private string GetTraditionLabel(string? tradition) => tradition switch
+    {
+        "patriarchal" => L["TraditionPatriarchal"],
+        "matriarchal" => L["TraditionMatriarchal"],
+        _ => L["TraditionNoneShort"]
+    };
+
+    private async Task OnSelectedTraditionChangedAsync(ChangeEventArgs e)
+    {
+        if (SelectedPerson is null) return;
+        var val = e.Value?.ToString();
+        SelectedPerson.NamingTradition = string.IsNullOrWhiteSpace(val) ? null : val;
+        await OnTreeChangedAsync();
+    }
+
     private async Task QuickAddChild(PersonNode parent)
     {
-        var tradition = Tree.Settings.NamingTradition;
+        var globalTradition = Tree.Settings.NamingTradition;
+        var parentTradition = parent.GetEffectiveNamingTradition(globalTradition);
         var allPartners = parent.Partners
             .Select(l => Tree.People.FirstOrDefault(p => p.Id == l.PartnerId))
             .Where(p => p is not null)
@@ -1816,12 +2179,15 @@
 
         if (distinctNames.Count > 1)
         {
-            var needPrompt = tradition == "none" || allPartners.Count > 1;
+            var hasTraditionConflict = allPartners.Any(p =>
+                !string.Equals(p.GetEffectiveNamingTradition(globalTradition), parentTradition, StringComparison.OrdinalIgnoreCase));
+
+            var needPrompt = parentTradition == "none" || hasTraditionConflict || allPartners.Count > 1;
             if (!needPrompt && allPartners.Count == 1)
             {
                 var onlyPartner = allPartners[0];
-                needPrompt = (tradition == "patriarchal" && (parent.Gender == Gender.Male) == (onlyPartner.Gender == Gender.Male))
-                          || (tradition == "matriarchal" && (parent.Gender == Gender.Female) == (onlyPartner.Gender == Gender.Female));
+                needPrompt = (parentTradition == "patriarchal" && (parent.Gender == Gender.Male) == (onlyPartner.Gender == Gender.Male))
+                          || (parentTradition == "matriarchal" && (parent.Gender == Gender.Female) == (onlyPartner.Gender == Gender.Female));
             }
 
             if (needPrompt)
@@ -1844,7 +2210,8 @@
     private async Task AutoFillSurnameAsync(PersonNode person)
     {
         var changed = false;
-        var tradition = Tree.Settings.NamingTradition;
+        var globalTradition = Tree.Settings.NamingTradition;
+        var tradition = person.GetEffectiveNamingTradition(globalTradition);
 
         // 1. Collect every partner surname possibility.
         var partnerNodes = person.Partners
@@ -1853,21 +2220,26 @@
             .Cast<PersonNode>()
             .ToList();
 
-        var partnerCandidates = tradition switch
-        {
-            "patriarchal" when person.Gender != Gender.Male
-                => partnerNodes.Where(p => p.Gender == Gender.Male).ToList(),
-            "matriarchal" when person.Gender != Gender.Female
-                => partnerNodes.Where(p => p.Gender == Gender.Female).ToList(),
-            _ => partnerNodes
-        };
+        var partnerTraditionConflict = partnerNodes.Any(p =>
+            !string.Equals(p.GetEffectiveNamingTradition(globalTradition), tradition, StringComparison.OrdinalIgnoreCase));
+
+        var partnerCandidates = partnerTraditionConflict
+            ? partnerNodes
+            : tradition switch
+            {
+                "patriarchal" when person.Gender != Gender.Male
+                    => partnerNodes.Where(p => p.Gender == Gender.Male).ToList(),
+                "matriarchal" when person.Gender != Gender.Female
+                    => partnerNodes.Where(p => p.Gender == Gender.Female).ToList(),
+                _ => partnerNodes
+            };
 
         var partnerSurnames = partnerCandidates
             .Select(p => p.LastName.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (partnerSurnames.Count == 1)
+        if (partnerSurnames.Count == 1 && !partnerTraditionConflict)
         {
             if (!string.Equals(person.MarriedLastName, partnerSurnames[0], StringComparison.Ordinal))
             {
@@ -1875,7 +2247,7 @@
                 changed = true;
             }
         }
-        else if (partnerSurnames.Count > 1)
+        else if (partnerSurnames.Count > 1 || (partnerSurnames.Count == 1 && partnerTraditionConflict))
         {
             PendingAutoFillTarget = person;
             PendingChildParent = null;
@@ -1902,18 +2274,21 @@
         {
             var s1 = parentNodes[0].LastName.Trim();
             var s2 = parentNodes[1].LastName.Trim();
+            var t1 = parentNodes[0].GetEffectiveNamingTradition(globalTradition);
+            var t2 = parentNodes[1].GetEffectiveNamingTradition(globalTradition);
+            var parentsConflict = !string.Equals(t1, t2, StringComparison.OrdinalIgnoreCase);
 
             if (string.Equals(s1, s2, StringComparison.OrdinalIgnoreCase))
             {
                 person.LastName = s1;
                 changed = true;
             }
-            else if (tradition == "patriarchal" && (parentNodes[0].Gender == Gender.Male) != (parentNodes[1].Gender == Gender.Male))
+            else if (!parentsConflict && t1 == "patriarchal" && (parentNodes[0].Gender == Gender.Male) != (parentNodes[1].Gender == Gender.Male))
             {
                 person.LastName = parentNodes[0].Gender == Gender.Male ? s1 : s2;
                 changed = true;
             }
-            else if (tradition == "matriarchal" && (parentNodes[0].Gender == Gender.Female) != (parentNodes[1].Gender == Gender.Female))
+            else if (!parentsConflict && t1 == "matriarchal" && (parentNodes[0].Gender == Gender.Female) != (parentNodes[1].Gender == Gender.Female))
             {
                 person.LastName = parentNodes[0].Gender == Gender.Female ? s1 : s2;
                 changed = true;
@@ -2315,6 +2690,7 @@
 
     private void OnWheel(WheelEventArgs e)
     {
+        if (e.CtrlKey || e.MetaKey) return; // Handled by non-passive JS listener to prevent page zoom.
         var delta = e.DeltaY < 0 ? 0.08 : -0.08;
         Zoom = Math.Clamp(Math.Round(Zoom + delta, 2), 0.4, 2.0);
     }

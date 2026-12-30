@@ -113,6 +113,17 @@
   <data name="AddAsParent" xml:space="preserve"><value>Jadikan sebagai orang tua</value></data>
   <data name="AddAsChild" xml:space="preserve"><value>Jadikan sebagai anak</value></data>
   <data name="AddAsSibling" xml:space="preserve"><value>Jadikan sebagai saudara</value></data>
+  <data name="MakePairPartner" xml:space="preserve"><value>Jadikan {0} &amp; {1} pasangan</value></data>
+  <data name="MakeAsParentOf" xml:space="preserve"><value>Jadikan {0} orang tua {1}</value></data>
+  <data name="MakePairSibling" xml:space="preserve"><value>Jadikan {0} &amp; {1} saudara</value></data>
+  <data name="SelectAsSecond" xml:space="preserve"><value>Pilih sebagai anggota ke-2</value></data>
+  <data name="AddToSelection" xml:space="preserve"><value>Tambahkan ke pilihan</value></data>
+  <data name="RemoveFromSelection" xml:space="preserve"><value>Hapus dari pilihan</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Hapus semua pilihan</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} anggota dipilih</value></data>
+  <data name="DeleteSelectedCount" xml:space="preserve"><value>Hapus terpilih ({0})</value></data>
+  <data name="MakeAllSiblings" xml:space="preserve"><value>Jadikan semua saudara</value></data>
+  <data name="MakeParentOfSelected" xml:space="preserve"><value>Jadikan {0} orang tua terpilih ({1})</value></data>
   <data name="SelectMember" xml:space="preserve"><value>Pilih anggota</value></data>
 
   <data name="StartSubtitle" xml:space="preserve"><value>Beri nama silsilah untuk memulai, atau lanjutkan dari berkas tersimpan.</value></data>
@@ -126,6 +137,8 @@
   <data name="Settings" xml:space="preserve"><value>Pengaturan</value></data>
   <data name="FontSize" xml:space="preserve"><value>Ukuran font</value></data>
   <data name="NamingTradition" xml:space="preserve"><value>Sistem nama</value></data>
+  <data name="DefaultNamingTradition" xml:space="preserve"><value>Sistem nama default</value></data>
+  <data name="TraditionInherit" xml:space="preserve"><value>Default ({0})</value></data>
   <data name="TraditionNone" xml:space="preserve"><value>Kustom (tanpa default)</value></data>
   <data name="TraditionNoneShort" xml:space="preserve"><value>Kustom</value></data>
   <data name="TraditionPatriarchal" xml:space="preserve"><value>Patriarkal</value></data>
@@ -140,9 +153,14 @@
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="StartNewConfirmTitle" xml:space="preserve"><value>Keluar dari silsilah ini?</value></data>
   <data name="StartNewConfirmDesc" xml:space="preserve"><value>Simpan silsilah sebagai berkas .ftree sebelum mulai baru, atau keluar tanpa menyimpan.</value></data>
+  <data name="ReplaceSavedTitle" xml:space="preserve"><value>Ganti silsilah tersimpan?</value></data>
+  <data name="ReplaceSavedDesc" xml:space="preserve"><value>"{0}" sudah memiliki {1} anggota tersimpan. Simpan sebagai berkas .ftree sebelum memulai yang baru, atau ganti tanpa menyimpan.</value></data>
+  <data name="ReplaceWithoutSaving" xml:space="preserve"><value>Ganti tanpa menyimpan</value></data>
   <data name="SaveAndLeave" xml:space="preserve"><value>Simpan &amp; mulai baru</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Jangan simpan</value></data>
   <data name="AutoFillSurname" xml:space="preserve"><value>Isi otomatis nama belakang</value></data>
+  <data name="RemoveAllConnections" xml:space="preserve"><value>Hapus semua hubungan</value></data>
+  <data name="MsgConnectionsRemoved" xml:space="preserve"><value>Semua hubungan {0} dihapus.</value></data>
   <data name="MsgSurnameFilled" xml:space="preserve"><value>Nama belakang {0} diperbarui.</value></data>
   <data name="MsgNoSurnameSource" xml:space="preserve"><value>Tidak ada nama belakang orang tua atau pasangan untuk diisi.</value></data>
   <data name="MsgImpossiblePartner" xml:space="preserve"><value>Tidak mungkin: orang tua dan anak tidak bisa dijadikan pasangan.</value></data>
@@ -174,4 +192,23 @@
   <data name="Repository" xml:space="preserve"><value>Repositori</value></data>
   <data name="Website" xml:space="preserve"><value>Situs web</value></data>
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
+
+  <data name="Shortcuts" xml:space="preserve"><value>Pintasan</value></data>
+  <data name="ShortcutsTitle" xml:space="preserve"><value>Bantuan &amp; Pintasan</value></data>
+  <data name="HowToUseTitle" xml:space="preserve"><value>Cara menggunakan</value></data>
+  <data name="TipClickEdit" xml:space="preserve"><value>Klik kartu untuk mengedit detail, foto, bendera negara, atau sistem nama di panel kiri.</value></data>
+  <data name="TipRightClick" xml:space="preserve"><value>Klik kanan kartu untuk menambah orang tua, pasangan, anak, saudara, atau isi otomatis nama belakang.</value></data>
+  <data name="TipMultiSelect" xml:space="preserve"><value>Gunakan Ctrl+Klik (atau Shift+Klik) untuk memilih 2 atau lebih anggota sekaligus.</value></data>
+  <data name="TipPinchZoom" xml:space="preserve"><value>Seret latar belakang untuk menggeser. Pinch atau Ctrl+Scroll di area bagan untuk zoom.</value></data>
+  <data name="ShortcutZoom" xml:space="preserve"><value>Perbesar / perkecil</value></data>
+  <data name="ShortcutReset" xml:space="preserve"><value>Reset tampilan</value></data>
+  <data name="ShortcutFocus" xml:space="preserve"><value>Fokus ke anggota terpilih</value></data>
+  <data name="ShortcutSidebar" xml:space="preserve"><value>Buka / tutup panel kiri</value></data>
+  <data name="ShortcutNew" xml:space="preserve"><value>Anggota baru</value></data>
+  <data name="ShortcutSave" xml:space="preserve"><value>Simpan berkas .ftree</value></data>
+  <data name="ShortcutExport" xml:space="preserve"><value>Ekspor</value></data>
+  <data name="ShortcutDelete" xml:space="preserve"><value>Hapus anggota terpilih</value></data>
+  <data name="ShortcutMultiSelect" xml:space="preserve"><value>Pilih anggota ke-2</value></data>
+  <data name="ShortcutEscape" xml:space="preserve"><value>Tutup dialog / menu</value></data>
+  <data name="ShortcutHelp" xml:space="preserve"><value>Tampilkan pintasan</value></data>
 </root>
