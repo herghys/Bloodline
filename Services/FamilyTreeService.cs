@@ -286,7 +286,8 @@ public class FamilyTreeService
             ? null
             : data.People.FirstOrDefault(p => p.Id == primaryPartner.PartnerId);
 
-        var tradition = data.Settings?.NamingTradition ?? "none";
+        var globalTradition = data.Settings?.NamingTradition ?? "none";
+        var tradition = parent.GetEffectiveNamingTradition(globalTradition);
         var defaultLastName = (tradition, parent.Gender, partnerNode?.Gender) switch
         {
             ("patriarchal", _, Gender.Male) when partnerNode is not null && !string.IsNullOrWhiteSpace(partnerNode.LastName)
@@ -314,7 +315,8 @@ public class FamilyTreeService
 
     public PersonNode AddSpouse(FamilyTreeData data, PersonNode person)
     {
-        var tradition = data.Settings?.NamingTradition ?? "none";
+        var globalTradition = data.Settings?.NamingTradition ?? "none";
+        var tradition = person.GetEffectiveNamingTradition(globalTradition);
         var marriedLastName = tradition switch
         {
             "patriarchal" when person.Gender == Gender.Male => person.LastName,
@@ -370,6 +372,23 @@ public class FamilyTreeService
 
         data.People.Add(sibling);
         return sibling;
+    }
+
+    public void RemoveAllConnections(FamilyTreeData data, string personId)
+    {
+        var person = data.People.FirstOrDefault(p => p.Id == personId);
+        if (person is null) return;
+
+        person.ParentIds.Clear();
+        person.ParentTypes?.Clear();
+        person.Partners.Clear();
+
+        foreach (var other in data.People)
+        {
+            other.ParentIds.RemoveAll(id => id == personId);
+            other.ParentTypes?.Remove(personId);
+            other.Partners.RemoveAll(x => x.PartnerId == personId);
+        }
     }
 
     public void DeletePerson(FamilyTreeData data, string personId)
