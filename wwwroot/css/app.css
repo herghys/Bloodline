@@ -249,18 +249,7 @@ html, body {
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
-.fb-app[data-theme="modern"] .fb-support-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-}
-
-.fb-support-link svg {
-    flex-shrink: 0;
-}
-
-.fb-support-float a {
+.fb-app[data-theme="modern"] .fb-support-float a {
     color: #475569;
 }
 
