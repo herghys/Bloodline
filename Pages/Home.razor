@@ -88,7 +88,7 @@
                 <div class="fb-version">
                     <button type="button" class="fb-about-trigger" @onclick="() => ShowAboutModal = true">@L["About"]</button>
                     <span aria-hidden="true"> · </span>
-                    <span>v@(AppVersion)</span>
+                    <button type="button" class="fb-about-trigger" @onclick="() => ShowChangelogModal = true">v@(AppVersion)</button>
                 </div>
             </div>
         </div>
@@ -1082,7 +1082,7 @@
                 <span aria-hidden="true">·</span>
                 <button type="button" class="fb-support-link fb-about-trigger" @onclick="() => ShowAboutModal = true">@L["About"]</button>
                 <span aria-hidden="true">·</span>
-                <span class="fb-float-version">v@(AppVersion)</span>
+                <button type="button" class="fb-support-link fb-about-trigger fb-float-version" @onclick="() => ShowChangelogModal = true" title="@L["Changelog"]">v@(AppVersion)</button>
             </div>
 
             @if (!string.IsNullOrEmpty(StatusMessage))
@@ -1310,6 +1310,80 @@
         </div>
     }
 
+    @if (ShowChangelogModal)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowChangelogModal = false">
+            <div class="fb-modal fb-changelog-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["ChangelogTitle"]</h3>
+                <div class="fb-changelog-list">
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.5.0</div>
+                        <ul>
+                            <li>Grouped context menu (Add relative, More actions)</li>
+                            <li>Illustrator-style Anchor multi-select with Set as anchor</li>
+                            <li>Unlink partners and multi-select Remove all connections</li>
+                            <li>Assign existing children popup when linking partners</li>
+                            <li>Zero-jog parent-child connector lines</li>
+                            <li>Collapsible Line Legend with Enlarge modal &amp; teal Adopted line</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.4.1</div>
+                        <ul>
+                            <li>Smart context menu positioning (flips up/left near viewport edges)</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.4.0</div>
+                        <ul>
+                            <li>Per-person naming tradition with conflict prompts</li>
+                            <li>Collapsible sidebar &amp; responsive mobile layout</li>
+                            <li>Start-screen overwrite confirmation before replacing saved tree</li>
+                            <li>Multi-select (Ctrl+Click / Shift+Click) for 2 or more members</li>
+                            <li>Canvas-only pinch / Ctrl+Scroll zoom (keeps browser zoom free)</li>
+                            <li>Keyboard shortcuts &amp; Help (?) modal</li>
+                            <li>Remove all connections context menu action</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.3.1</div>
+                        <ul>
+                            <li>Fixed PDF / Print export using hidden iframe instead of about:blank</li>
+                            <li>Added About modal &amp; website URL on exports</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.3.0</div>
+                        <ul>
+                            <li>Export support: JPEG, PNG, SVG, PDF / Print, and CSV</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.1.0 – v2.2.2</div>
+                        <ul>
+                            <li>40-step Undo / Redo persisted in localStorage</li>
+                            <li>Start new save/cancel prompt &amp; version label</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v2.0.0</div>
+                        <ul>
+                            <li>Multiple partners, step/adopted parents, and cross-generation routing</li>
+                            <li>Married surnames, naming traditions, and auto-fill surname</li>
+                        </ul>
+                    </div>
+                    <div class="fb-changelog-entry">
+                        <div class="fb-changelog-ver">v1.0.0</div>
+                        <ul>
+                            <li>Initial release: Royal &amp; Modern themes, EN/ID localization, .ftree save/load</li>
+                        </ul>
+                    </div>
+                </div>
+                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowChangelogModal = false">@L["Close"]</button>
+            </div>
+        </div>
+    }
+
     @if (ShowAboutModal)
     {
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
@@ -1318,7 +1392,9 @@
                     <img class="fb-about-logo" src="favicon.svg?v=2.5.0" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
-                        <span class="fb-about-ver">v@(AppVersion)</span>
+                        <span class="fb-about-ver">
+                            v@(AppVersion) · <button type="button" class="fb-about-trigger fb-about-link" @onclick="() => { ShowAboutModal = false; ShowChangelogModal = true; }">@L["Changelog"]</button>
+                        </span>
                     </div>
                 </div>
                 <p class="fb-modal-desc fb-about-desc">@L["AboutDesc"]</p>
@@ -1417,6 +1493,7 @@
     private bool ShowReplaceSavedPrompt { get; set; }
     private bool ShowExportModal { get; set; }
     private bool ShowAboutModal { get; set; }
+    private bool ShowChangelogModal { get; set; }
     private bool ShowShortcutsModal { get; set; }
     private bool ShowLegend { get; set; }
     private bool ShowLegendModal { get; set; }
@@ -1592,6 +1669,7 @@
         if (action == "escape")
         {
             ShowAboutModal = false;
+            ShowChangelogModal = false;
             ShowShortcutsModal = false;
             ShowExportModal = false;
             ShowStartNewPrompt = false;

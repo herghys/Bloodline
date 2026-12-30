@@ -222,6 +222,8 @@
   <data name="GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Repository" xml:space="preserve"><value>Repository</value></data>
   <data name="Website" xml:space="preserve"><value>Website</value></data>
+  <data name="Changelog" xml:space="preserve"><value>Changelog</value></data>
+  <data name="ChangelogTitle" xml:space="preserve"><value>What's new</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
 
   <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
