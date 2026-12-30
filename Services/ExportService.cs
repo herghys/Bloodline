@@ -44,7 +44,7 @@ public static class ExportService
                 "spouse-divorced" => ("#8e3b3b", "5 4", "2"),
                 "spouse-widowed" => ("#666c75", "2 3", "2"),
                 "parent-step" => ("#5b6472", "6 4", "1.8"),
-                "parent-adopted" => ("#4c6458", "2 4", "2"),
+                "parent-adopted" => ("#1f7a5c", "3 4", "2.2"),
                 "parent-unusual" => ("#b33a3a", "6 3", "2.2"),
                 "parent-alt-1" => ("#8c6d3f", "", "2"),
                 "parent-alt-2" => ("#356282", "", "2"),

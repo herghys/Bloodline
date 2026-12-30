@@ -330,10 +330,14 @@ public class TreeLayoutService
                 result.Lines.Add(new LayoutLine(minBusX, busY, maxBusX, busY, busKind));
             }
 
-            // Vertical drops to each child card.
+            // Vertical drops to each child card (snap to trunk if trunk is already above the card, eliminating jogs).
             foreach (var child in childNodes)
             {
                 var cx = child.X + cardW / 2.0;
+                if (anchorX >= child.X + 24 && anchorX <= child.X + cardW - 24)
+                {
+                    cx = anchorX;
+                }
                 var relKind = GetChildLineKind(child.Person, parentIds);
                 var dropKind = relKind == "parent" ? busKind : relKind;
                 result.Lines.Add(new LayoutLine(cx, busY, cx, child.Y, dropKind));

@@ -28,7 +28,7 @@
 
             <div class="fb-start-card">
                 <div class="fb-start-brand" aria-label="Bloodline">
-                    <img class="fb-start-logo" src="favicon.svg?v=2.4.1" alt="B" />
+                    <img class="fb-start-logo" src="favicon.svg?v=2.5.0" alt="B" />
                     <h1 class="fb-start-title">loodline</h1>
                 </div>
                 <p class="fb-start-sub">@L["StartSubtitle"]</p>
@@ -109,7 +109,7 @@
                 </svg>
             </button>
             <button class="fb-brand-btn" @onclick="GoToStartScreenAsync" title="Bloodline">
-                <img class="fb-brand-logo" src="favicon.svg?v=2.4.1" alt="Bloodline" />
+                <img class="fb-brand-logo" src="favicon.svg?v=2.5.0" alt="Bloodline" />
             </button>
             <input class="fb-title-input"
                    @bind="Tree.Title"
@@ -746,6 +746,11 @@
                              @oncontextmenu:stopPropagation="true"
                              @onpointerdown:stopPropagation="true">
 
+                            @if (isSelected && MultiSelectedIds.Count >= 2)
+                            {
+                                <span class="fb-card-anchor-badge">@L["AnchorBadge"]</span>
+                            }
+
                             <div class="fb-card-main">
                                 @if (Tree.Settings.ShowPortrait)
                                 {
@@ -845,16 +850,29 @@
 
                     @if (multiList.Count >= 3)
                     {
-                        <div class="fb-ctx-head">@L["SelectedCount", multiList.Count]</div>
-                        @if (!MultiSelectedIds.Contains(ContextTarget.Id))
+                        var anchor = SelectedPerson ?? multiList[0];
+                        var others = multiList.Where(p => p.Id != anchor.Id).ToList();
+                        var anchorName = ShortName(anchor);
+                        <div class="fb-ctx-head">@L["SelectedCount", multiList.Count] · @anchorName</div>
+                        @if (MultiSelectedIds.Contains(ContextTarget.Id) && ContextTarget.Id != anchor.Id)
                         {
-                            <button class="fb-ctx-item" @onclick="() => MakeParentOfSelectedAsync(ContextTarget)">
-                                @L["MakeParentOfSelected", ShortName(ContextTarget), multiList.Count]
+                            <button class="fb-ctx-item" @onclick="() => { SelectedId = ContextTarget.Id; StateHasChanged(); }">
+                                @L["SetAsAnchor"]
                             </button>
                         }
-                        <button class="fb-ctx-item" @onclick="() => MakeMultiSiblingsAsync(multiList)">
-                            @L["MakeAllSiblings"]
+                        <button class="fb-ctx-item" @onclick="() => MakeAnchorParentOfOthersAsync(anchor, others)">
+                            @L["MakeAnchorParentOfOthers", anchorName, others.Count]
                         </button>
+                        <button class="fb-ctx-item" @onclick="() => MakeAnchorChildOfOthersAsync(anchor, others)">
+                            @L["MakeAnchorChildOfOthers", anchorName, others.Count]
+                        </button>
+                        <button class="fb-ctx-item" @onclick="() => LinkAnchorPartnerOthersAsync(anchor, others)">
+                            @L["LinkAnchorPartnerOthers", anchorName]
+                        </button>
+                        <button class="fb-ctx-item" @onclick="() => MakeMultiSiblingsAsync(multiList)">
+                            @L["MakeOthersSiblingsOf", anchorName]
+                        </button>
+                        <div class="fb-ctx-sep"></div>
                         <button class="fb-ctx-item" @onclick="() => { ClearMultiSelection(); CloseContextMenu(); }">
                             @L["ClearSelection"]
                         </button>
@@ -868,11 +886,19 @@
                         var nameA = ShortName(pairA);
                         var nameB = ShortName(pairB);
                         <div class="fb-ctx-head">@nameA ↔ @nameB</div>
-                        <button class="fb-ctx-item"
-                                disabled="@(pairA.Partners.Any(x => x.PartnerId == pairB.Id))"
-                                @onclick="() => LinkPairAsPartnerAsync(pairA, pairB)">
-                            @L["MakePairPartner", nameA, nameB]
-                        </button>
+                        var arePartners = pairA.Partners.Any(x => x.PartnerId == pairB.Id);
+                        @if (arePartners)
+                        {
+                            <button class="fb-ctx-item" @onclick="() => UnlinkPairPartnersAsync(pairA, pairB)">
+                                @L["UnlinkPairPartner", nameA, nameB]
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="fb-ctx-item" @onclick="() => LinkPairAsPartnerAsync(pairA, pairB)">
+                                @L["MakePairPartner", nameA, nameB]
+                            </button>
+                        }
                         <button class="fb-ctx-item"
                                 disabled="@(pairB.ParentIds.Contains(pairA.Id))"
                                 @onclick="() => LinkPairAsParentAsync(pairA, pairB)">
@@ -908,30 +934,130 @@
                     <button class="fb-ctx-item" @onclick="() => { SelectPerson(ContextTarget.Id); CloseContextMenu(); }">
                         @L["SelectMember"]
                     </button>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddParent(t); }">
-                        @L["AddParent"]
-                    </button>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSibling(t); }">
-                        @L["AddSibling"]
-                    </button>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSpouse(t); }">
-                        @L["AddPartner"]
-                    </button>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddChild(t); }">
-                        @L["AddChild"]
-                    </button>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await AutoFillSurnameAsync(t); }">
-                        @L["AutoFillSurname"]
-                    </button>
+
                     <div class="fb-ctx-sep"></div>
-                    <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await RemoveAllConnectionsAsync(t); }">
-                        @L["RemoveAllConnections"]
+
+                    <button type="button"
+                            class="fb-ctx-item fb-ctx-group-btn @(OpenContextGroup == "add" ? "is-open" : "")"
+                            @onclick='() => ToggleContextGroupAsync("add")'>
+                        <span>@L["AddRelative"]</span>
+                        <span class="fb-ctx-caret" aria-hidden="true">▸</span>
                     </button>
+                    @if (OpenContextGroup == "add")
+                    {
+                        <div class="fb-ctx-sub">
+                            <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddParent(t); }">
+                                @L["AddParent"]
+                            </button>
+                            <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSibling(t); }">
+                                @L["AddSibling"]
+                            </button>
+                            <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddSpouse(t); }">
+                                @L["AddPartner"]
+                            </button>
+                            <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await QuickAddChild(t); }">
+                                @L["AddChild"]
+                            </button>
+                        </div>
+                    }
+
+                    <button type="button"
+                            class="fb-ctx-item fb-ctx-group-btn @(OpenContextGroup == "more" ? "is-open" : "")"
+                            @onclick='() => ToggleContextGroupAsync("more")'>
+                        <span>@L["MoreActions"]</span>
+                        <span class="fb-ctx-caret" aria-hidden="true">▸</span>
+                    </button>
+                    @if (OpenContextGroup == "more")
+                    {
+                        <div class="fb-ctx-sub">
+                            <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await AutoFillSurnameAsync(t); }">
+                                @L["AutoFillSurname"]
+                            </button>
+                            @if (multiList.Count >= 2)
+                            {
+                                var anchorForUnlink = SelectedPerson ?? multiList[0];
+                                <button class="fb-ctx-item" @onclick="async () => { CloseContextMenu(); await RemoveAllConnectionsSelectedAsync(multiList); }">
+                                    @L["RemoveConnectionsAllSelected", multiList.Count]
+                                </button>
+                                <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await RemoveAllConnectionsAsync(t); }">
+                                    @L["RemoveConnectionsFor", ShortName(ContextTarget)]
+                                </button>
+                                @if (anchorForUnlink.Id != ContextTarget.Id)
+                                {
+                                    <button class="fb-ctx-item" @onclick="async () => { CloseContextMenu(); await RemoveAllConnectionsAsync(anchorForUnlink); }">
+                                        @L["RemoveConnectionsFor", ShortName(anchorForUnlink)]
+                                    </button>
+                                }
+                            }
+                            else
+                            {
+                                <button class="fb-ctx-item" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await RemoveAllConnectionsAsync(t); }">
+                                    @L["RemoveAllConnections"]
+                                </button>
+                            }
+                        </div>
+                    }
+
+                    <div class="fb-ctx-sep"></div>
                     <button class="fb-ctx-item is-danger" @onclick="async () => { var t = ContextTarget; CloseContextMenu(); await DeletePersonByIdAsync(t.Id); }">
                         @L["DeletePerson"]
                     </button>
                 </div>
             }
+
+            <div class="fb-legend-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
+                @if (ShowLegend)
+                {
+                    <div class="fb-legend-card" role="region" aria-label="@L["LegendTitle"]">
+                        <div class="fb-legend-title">
+                            <span>@L["LegendTitle"]</span>
+                            <button type="button" class="fb-legend-expand-btn" @onclick="() => ShowLegendModal = true" title="@L["Enlarge"]" aria-label="@L["Enlarge"]">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <polyline points="9 21 3 21 3 15"></polyline>
+                                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#2c3646" stroke-width="2.4" /></svg>
+                            <span>@L["LegendBioMarried"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="14" aria-hidden="true">
+                                <line x1="0" y1="7" x2="44" y2="7" stroke="#8e3b3b" stroke-width="2.4" stroke-dasharray="6 4" />
+                                <line x1="19" y1="12" x2="22" y2="2" stroke="#8e3b3b" stroke-width="2" />
+                                <line x1="23" y1="12" x2="26" y2="2" stroke="#8e3b3b" stroke-width="2" />
+                            </svg>
+                            <span>@L["LegendDivorced"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 4" /></svg>
+                            <span>@L["LegendWidowed"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#5b6472" stroke-width="2.2" stroke-dasharray="7 4" /></svg>
+                            <span>@L["LegendStep"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#1f7a5c" stroke-width="2.6" stroke-dasharray="3 4" /></svg>
+                            <span>@L["LegendAdopted"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#8c6d3f" stroke-width="2.4" stroke-dasharray="6 3" /></svg>
+                            <span>@L["LegendCrossGen"]</span>
+                        </div>
+                        <div class="fb-legend-row">
+                            <svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#b33a3a" stroke-width="2.6" stroke-dasharray="7 3" /></svg>
+                            <span>@L["LegendUnusual"]</span>
+                        </div>
+                    </div>
+                }
+                <button type="button" class="fb-legend-toggle" @onclick="() => ShowLegend = !ShowLegend" aria-expanded="@ShowLegend">
+                    <span>@L["Legend"]</span>
+                </button>
+            </div>
 
             <div class="fb-support-float" @onclick:stopPropagation="true" @onpointerdown:stopPropagation="true">
                 <a class="fb-support-link" href="https://buymeacoffee.com/herghys" target="_blank" rel="noopener noreferrer">
@@ -1109,12 +1235,87 @@
         </div>
     }
 
+    @if (PendingPartnerA is not null && PendingPartnerB is not null && PendingPartnerChildren.Count > 0)
+    {
+        <div class="fb-modal-backdrop" @onclick="SkipPartnerChildrenModal">
+            <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["PartnerChildrenTitle"]</h3>
+                <p class="fb-modal-desc">@L["PartnerChildrenDesc", ShortName(PendingPartnerA), ShortName(PendingPartnerB)]</p>
+                <div class="fb-children-assign-list">
+                    @foreach (var child in PendingPartnerChildren)
+                    {
+                        var choice = PendingChildAssignments.TryGetValue(child.Id, out var c) ? c : "keep";
+                        <div class="fb-children-assign-row">
+                            <span class="fb-children-assign-name" title="@child.FullName">@child.FullName</span>
+                            <select value="@choice" @onchange="(e) => PendingChildAssignments[child.Id] = e.Value?.ToString() ?? string.Empty">
+                                <option value="keep">@L["ChildKeepCurrent"]</option>
+                                <option value="bio">@L["ChildBothBio"]</option>
+                                <option value="step">@L["ChildBothStep"]</option>
+                                <option value="adopted">@L["ChildBothAdopted"]</option>
+                            </select>
+                        </div>
+                    }
+                </div>
+                <div class="fb-modal-choices">
+                    <button type="button" class="fb-btn fb-btn-sage fb-btn-block" @onclick="ApplyPartnerChildrenModalAsync">
+                        @L["Apply"]
+                    </button>
+                </div>
+                <button type="button" class="fb-link-btn fb-modal-cancel" @onclick="SkipPartnerChildrenModal">@L["SkipKeepCurrent"]</button>
+            </div>
+        </div>
+    }
+
+    @if (ShowLegendModal)
+    {
+        <div class="fb-modal-backdrop" @onclick="() => ShowLegendModal = false">
+            <div class="fb-modal fb-legend-modal" @onclick:stopPropagation="true">
+                <h3 class="fb-modal-title">@L["LegendTitle"]</h3>
+                <div class="fb-legend-modal-list">
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#2c3646" stroke-width="3" /></svg>
+                        <span>@L["LegendBioMarried"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="18" aria-hidden="true">
+                            <line x1="0" y1="9" x2="72" y2="9" stroke="#8e3b3b" stroke-width="3" stroke-dasharray="8 5" />
+                            <line x1="31" y1="16" x2="35" y2="2" stroke="#8e3b3b" stroke-width="2.5" />
+                            <line x1="37" y1="16" x2="41" y2="2" stroke="#8e3b3b" stroke-width="2.5" />
+                        </svg>
+                        <span>@L["LegendDivorced"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#64748b" stroke-width="3" stroke-dasharray="2 5" /></svg>
+                        <span>@L["LegendWidowed"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#5b6472" stroke-width="2.8" stroke-dasharray="10 5" /></svg>
+                        <span>@L["LegendStep"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#1f7a5c" stroke-width="3.2" stroke-dasharray="4 5" /></svg>
+                        <span>@L["LegendAdopted"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#8c6d3f" stroke-width="3" stroke-dasharray="8 4" /></svg>
+                        <span>@L["LegendCrossGen"]</span>
+                    </div>
+                    <div class="fb-legend-row is-large">
+                        <svg width="72" height="16" aria-hidden="true"><line x1="0" y1="8" x2="72" y2="8" stroke="#b33a3a" stroke-width="3.2" stroke-dasharray="9 4" /></svg>
+                        <span>@L["LegendUnusual"]</span>
+                    </div>
+                </div>
+                <button type="button" class="fb-btn fb-btn-block" @onclick="() => ShowLegendModal = false">@L["Close"]</button>
+            </div>
+        </div>
+    }
+
     @if (ShowAboutModal)
     {
         <div class="fb-modal-backdrop" @onclick="() => ShowAboutModal = false">
             <div class="fb-modal fb-about-modal" @onclick:stopPropagation="true">
                 <div class="fb-about-head">
-                    <img class="fb-about-logo" src="favicon.svg?v=2.4.1" alt="Bloodline" />
+                    <img class="fb-about-logo" src="favicon.svg?v=2.5.0" alt="Bloodline" />
                     <div>
                         <h3 class="fb-modal-title fb-about-title">Bloodline</h3>
                         <span class="fb-about-ver">v@(AppVersion)</span>
@@ -1167,7 +1368,7 @@
 </datalist>
 
 @code {
-    private const string AppVersion = "2.4.1";
+    private const string AppVersion = "2.5.0";
     private const string LocalStorageKey = "family_builder_autosave_v1";
     private const string HistoryStorageKey = "family_builder_history_v1";
     private const string SessionStorageKey = "family_builder_session_v1";
@@ -1217,6 +1418,8 @@
     private bool ShowExportModal { get; set; }
     private bool ShowAboutModal { get; set; }
     private bool ShowShortcutsModal { get; set; }
+    private bool ShowLegend { get; set; }
+    private bool ShowLegendModal { get; set; }
     private int PartnerSelectKey { get; set; }
     private int ParentSelectKey { get; set; }
 
@@ -1227,9 +1430,17 @@
     private string PendingModalDescKey { get; set; } = "SurnameConflictDesc";
     private List<string> PendingSurnameChoices { get; set; } = new();
 
+    private PersonNode? PendingPartnerA { get; set; }
+    private PersonNode? PendingPartnerB { get; set; }
+    private List<PersonNode> PendingPartnerChildren { get; set; } = new();
+    private Dictionary<string, string> PendingChildAssignments { get; set; } = new();
+
     private string? ContextTargetId { get; set; }
+    private string? OpenContextGroup { get; set; }
     private double ContextX { get; set; }
     private double ContextY { get; set; }
+    private double LastContextClientX { get; set; }
+    private double LastContextClientY { get; set; }
 
     private PersonNode? ContextTarget =>
         string.IsNullOrEmpty(ContextTargetId) ? null : Tree.People.FirstOrDefault(p => p.Id == ContextTargetId);
@@ -1771,6 +1982,9 @@
     private async Task OpenContextMenuAsync(MouseEventArgs e, string targetId)
     {
         ContextTargetId = targetId;
+        OpenContextGroup = null;
+        LastContextClientX = e.ClientX;
+        LastContextClientY = e.ClientY;
         ContextX = 8;
         ContextY = 8;
         StateHasChanged();
@@ -1783,9 +1997,23 @@
         }
     }
 
+    private async Task ToggleContextGroupAsync(string group)
+    {
+        OpenContextGroup = OpenContextGroup == group ? null : group;
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("familyTreeInterop.positionContextMenu", LastContextClientX, LastContextClientY);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
     private void CloseContextMenu()
     {
         ContextTargetId = null;
+        OpenContextGroup = null;
         ShowSettingsPopover = false;
     }
 
@@ -1804,6 +2032,84 @@
         CloseContextMenu();
         await OnTreeChangedAsync();
         ShowStatus($"{a.FullName} & {b.FullName}");
+
+        var sharedOrSingleChildren = Tree.People
+            .Where(p => p.Id != a.Id && p.Id != b.Id)
+            .Where(p => (p.ParentIds.Contains(a.Id) && !p.ParentIds.Contains(b.Id))
+                     || (p.ParentIds.Contains(b.Id) && !p.ParentIds.Contains(a.Id)))
+            .OrderBy(p => p.FullName)
+            .ToList();
+
+        if (sharedOrSingleChildren.Count > 0)
+        {
+            PendingPartnerA = a;
+            PendingPartnerB = b;
+            PendingPartnerChildren = sharedOrSingleChildren;
+            PendingChildAssignments = sharedOrSingleChildren.ToDictionary(c => c.Id, _ => "keep");
+        }
+    }
+
+    private async Task ApplyPartnerChildrenModalAsync()
+    {
+        if (PendingPartnerA is null || PendingPartnerB is null)
+        {
+            SkipPartnerChildrenModal();
+            return;
+        }
+
+        var a = PendingPartnerA;
+        var b = PendingPartnerB;
+        var changed = false;
+
+        foreach (var child in PendingPartnerChildren)
+        {
+            if (!PendingChildAssignments.TryGetValue(child.Id, out var mode) || mode == "keep" || string.IsNullOrEmpty(mode))
+                continue;
+
+            var relType = mode switch
+            {
+                "step" => ParentRelationType.Step,
+                "adopted" => ParentRelationType.Adopted,
+                _ => ParentRelationType.Biological
+            };
+
+            if (!child.ParentIds.Contains(a.Id) && !TreeService.IsAncestor(Tree, child.Id, a.Id))
+            {
+                child.ParentIds.Add(a.Id);
+                child.ParentTypes ??= new Dictionary<string, ParentRelationType>();
+                child.ParentTypes[a.Id] = relType;
+                changed = true;
+            }
+            if (!child.ParentIds.Contains(b.Id) && !TreeService.IsAncestor(Tree, child.Id, b.Id))
+            {
+                child.ParentIds.Add(b.Id);
+                child.ParentTypes ??= new Dictionary<string, ParentRelationType>();
+                child.ParentTypes[b.Id] = relType;
+                changed = true;
+            }
+        }
+
+        SkipPartnerChildrenModal();
+        if (changed)
+        {
+            await OnTreeChangedAsync();
+        }
+    }
+
+    private void SkipPartnerChildrenModal()
+    {
+        PendingPartnerA = null;
+        PendingPartnerB = null;
+        PendingPartnerChildren.Clear();
+        PendingChildAssignments.Clear();
+    }
+
+    private async Task UnlinkPairPartnersAsync(PersonNode a, PersonNode b)
+    {
+        TreeService.UnlinkPartner(Tree, a, b.Id);
+        CloseContextMenu();
+        await OnTreeChangedAsync();
+        ShowStatus($"{a.FullName} ✕ {b.FullName}");
     }
 
     private async Task LinkPairAsParentAsync(PersonNode parent, PersonNode child)
@@ -1831,6 +2137,80 @@
         CloseContextMenu();
         await OnTreeChangedAsync();
         ShowStatus($"{a.FullName} ≈ {b.FullName}");
+    }
+
+    private async Task MakeAnchorParentOfOthersAsync(PersonNode anchor, List<PersonNode> others)
+    {
+        var count = 0;
+        foreach (var child in others)
+        {
+            if (TreeService.IsAncestor(Tree, child.Id, anchor.Id)) continue;
+            if (!child.ParentIds.Contains(anchor.Id))
+            {
+                child.ParentIds.Add(anchor.Id);
+                count++;
+            }
+        }
+        CloseContextMenu();
+        if (count > 0)
+        {
+            await OnTreeChangedAsync();
+            ShowStatus($"{anchor.FullName} → {count} {L["MemberPlural"]}");
+        }
+        else
+        {
+            ShowStatus(L["MsgImpossibleCycle"], isError: true);
+        }
+    }
+
+    private async Task MakeAnchorChildOfOthersAsync(PersonNode anchor, List<PersonNode> others)
+    {
+        var count = 0;
+        foreach (var parent in others)
+        {
+            if (TreeService.IsAncestor(Tree, anchor.Id, parent.Id)) continue;
+            if (!anchor.ParentIds.Contains(parent.Id))
+            {
+                anchor.ParentIds.Add(parent.Id);
+                count++;
+            }
+        }
+        CloseContextMenu();
+        if (count > 0)
+        {
+            await OnTreeChangedAsync();
+            ShowStatus($"{count} {L["MemberPlural"]} → {anchor.FullName}");
+        }
+        else
+        {
+            ShowStatus(L["MsgImpossibleCycle"], isError: true);
+        }
+    }
+
+    private async Task LinkAnchorPartnerOthersAsync(PersonNode anchor, List<PersonNode> others)
+    {
+        var count = 0;
+        foreach (var other in others)
+        {
+            if (!Tree.Settings.AllowUnrestrictedLinks
+                && (TreeService.IsAncestor(Tree, anchor.Id, other.Id)
+                    || TreeService.IsAncestor(Tree, other.Id, anchor.Id)))
+            {
+                continue;
+            }
+            TreeService.LinkPartner(Tree, anchor, other.Id, RelationshipStatus.Married);
+            count++;
+        }
+        CloseContextMenu();
+        if (count > 0)
+        {
+            await OnTreeChangedAsync();
+            ShowStatus($"{anchor.FullName} & {count} {L["MemberPlural"]}");
+        }
+        else
+        {
+            ShowStatus(L["MsgImpossiblePartner"], isError: true);
+        }
     }
 
     private async Task MakeParentOfSelectedAsync(PersonNode parent)
@@ -1895,6 +2275,16 @@
         TreeService.RemoveAllConnections(Tree, person.Id);
         await OnTreeChangedAsync();
         ShowStatus(L["MsgConnectionsRemoved", person.FullName]);
+    }
+
+    private async Task RemoveAllConnectionsSelectedAsync(List<PersonNode> members)
+    {
+        foreach (var m in members)
+        {
+            TreeService.RemoveAllConnections(Tree, m.Id);
+        }
+        await OnTreeChangedAsync();
+        ShowStatus(L["MsgConnectionsRemoved", $"{members.Count} {L["MemberPlural"]}"]);
     }
 
     private async Task DeletePersonByIdAsync(string personId)

@@ -114,6 +114,7 @@
   <data name="AddAsChild" xml:space="preserve"><value>Jadikan sebagai anak</value></data>
   <data name="AddAsSibling" xml:space="preserve"><value>Jadikan sebagai saudara</value></data>
   <data name="MakePairPartner" xml:space="preserve"><value>Jadikan {0} &amp; {1} pasangan</value></data>
+  <data name="UnlinkPairPartner" xml:space="preserve"><value>Putuskan hubungan {0} &amp; {1}</value></data>
   <data name="MakeAsParentOf" xml:space="preserve"><value>Jadikan {0} orang tua {1}</value></data>
   <data name="MakePairSibling" xml:space="preserve"><value>Jadikan {0} &amp; {1} saudara</value></data>
   <data name="SelectAsSecond" xml:space="preserve"><value>Pilih sebagai anggota ke-2</value></data>
@@ -124,6 +125,12 @@
   <data name="DeleteSelectedCount" xml:space="preserve"><value>Hapus terpilih ({0})</value></data>
   <data name="MakeAllSiblings" xml:space="preserve"><value>Jadikan semua saudara</value></data>
   <data name="MakeParentOfSelected" xml:space="preserve"><value>Jadikan {0} orang tua terpilih ({1})</value></data>
+  <data name="AnchorBadge" xml:space="preserve"><value>Acuan</value></data>
+  <data name="SetAsAnchor" xml:space="preserve"><value>Jadikan acuan</value></data>
+  <data name="MakeAnchorParentOfOthers" xml:space="preserve"><value>Jadikan {0} orang tua lainnya ({1})</value></data>
+  <data name="MakeAnchorChildOfOthers" xml:space="preserve"><value>Jadikan {0} anak lainnya ({1})</value></data>
+  <data name="MakeOthersSiblingsOf" xml:space="preserve"><value>Jadikan lainnya saudara {0}</value></data>
+  <data name="LinkAnchorPartnerOthers" xml:space="preserve"><value>Jadikan {0} pasangan lainnya</value></data>
   <data name="SelectMember" xml:space="preserve"><value>Pilih anggota</value></data>
 
   <data name="StartSubtitle" xml:space="preserve"><value>Beri nama silsilah untuk memulai, atau lanjutkan dari berkas tersimpan.</value></data>
@@ -158,9 +165,33 @@
   <data name="ReplaceWithoutSaving" xml:space="preserve"><value>Ganti tanpa menyimpan</value></data>
   <data name="SaveAndLeave" xml:space="preserve"><value>Simpan &amp; mulai baru</value></data>
   <data name="LeaveWithoutSaving" xml:space="preserve"><value>Jangan simpan</value></data>
+  <data name="AddRelative" xml:space="preserve"><value>Tambah kerabat</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Aksi lainnya</value></data>
   <data name="AutoFillSurname" xml:space="preserve"><value>Isi otomatis nama belakang</value></data>
   <data name="RemoveAllConnections" xml:space="preserve"><value>Hapus semua hubungan</value></data>
+  <data name="RemoveConnectionsAllSelected" xml:space="preserve"><value>Hapus hubungan (semua {0} dipilih)</value></data>
+  <data name="RemoveConnectionsFor" xml:space="preserve"><value>Hapus hubungan untuk {0}</value></data>
   <data name="MsgConnectionsRemoved" xml:space="preserve"><value>Semua hubungan {0} dihapus.</value></data>
+
+  <data name="PartnerChildrenTitle" xml:space="preserve"><value>Atur anak yang sudah ada?</value></data>
+  <data name="PartnerChildrenDesc" xml:space="preserve"><value>{0} dan {1} sekarang menjadi pasangan. Pilih apakah setiap anak juga milik keduanya, atau lewati untuk mempertahankan orang tua saat ini.</value></data>
+  <data name="ChildKeepCurrent" xml:space="preserve"><value>Tetap seperti sekarang</value></data>
+  <data name="ChildBothBio" xml:space="preserve"><value>Keduanya (Kandung)</value></data>
+  <data name="ChildBothStep" xml:space="preserve"><value>Keduanya (Tiri)</value></data>
+  <data name="ChildBothAdopted" xml:space="preserve"><value>Keduanya (Angkat)</value></data>
+  <data name="Apply" xml:space="preserve"><value>Terapkan</value></data>
+  <data name="SkipKeepCurrent" xml:space="preserve"><value>Lewati (tetap)</value></data>
+
+  <data name="Legend" xml:space="preserve"><value>Legenda</value></data>
+  <data name="LegendTitle" xml:space="preserve"><value>Legenda garis</value></data>
+  <data name="Enlarge" xml:space="preserve"><value>Perbesar</value></data>
+  <data name="LegendBioMarried" xml:space="preserve"><value>Kandung / Menikah</value></data>
+  <data name="LegendDivorced" xml:space="preserve"><value>Bercerai</value></data>
+  <data name="LegendWidowed" xml:space="preserve"><value>Duda / Janda</value></data>
+  <data name="LegendStep" xml:space="preserve"><value>Orang tua tiri</value></data>
+  <data name="LegendAdopted" xml:space="preserve"><value>Angkat</value></data>
+  <data name="LegendCrossGen" xml:space="preserve"><value>Pasangan lintas generasi</value></data>
+  <data name="LegendUnusual" xml:space="preserve"><value>Tautan tidak biasa / terbalik</value></data>
   <data name="MsgSurnameFilled" xml:space="preserve"><value>Nama belakang {0} diperbarui.</value></data>
   <data name="MsgNoSurnameSource" xml:space="preserve"><value>Tidak ada nama belakang orang tua atau pasangan untuk diisi.</value></data>
   <data name="MsgImpossiblePartner" xml:space="preserve"><value>Tidak mungkin: orang tua dan anak tidak bisa dijadikan pasangan.</value></data>
